@@ -142,7 +142,14 @@ button{cursor:pointer}
 .card.buy .f input,.card.buy .f select,.card.buy .sb{background:light-dark(#fffcfd,#1f1418)}
 .banks{grid-column:1/-1;display:grid;gap:10px}
 .bk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--fld)}
-.bk .f input,.bk .f select{background:var(--panel)}.bk .row{grid-column:1/-1}.bkt{font-size:14px}
+.bk .f input,.bk .f select{background:var(--panel)}
+.bk{border-left-width:5px}
+.bk[data-cur=EUR]{background:light-dark(#e8eef9,#162033);border-color:light-dark(#b9cbec,#2c426a);border-left-color:#3b6fd4}
+.bk[data-cur=USD]{background:light-dark(#e7f3ea,#15251a);border-color:light-dark(#bcdcc4,#2a4a33);border-left-color:#2e9a52}
+.bk[data-cur=AUD]{background:light-dark(#fbf0e2,#2a2014);border-color:light-dark(#ecd2ad,#4a3a24);border-left-color:#d98a1e}
+.bk[data-cur=GBP]{background:light-dark(#f0eaf7,#221a2e);border-color:light-dark(#d5c6ea,#3e3152);border-left-color:#8456c7}
+.bk[data-cur=TRY],.bk[data-cur=CAD]{background:light-dark(#f9e9e9,#2a1818);border-color:light-dark(#ecc4c4,#4a2c2c);border-left-color:#d23b3b}
+.bk[data-cur=CHF]{background:light-dark(#eef0f2,#1d2024);border-color:light-dark(#cfd4da,#353b42);border-left-color:#6b7480}.bk .row{grid-column:1/-1}.bkt{font-size:14px}
 .ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14.5px}.ck input{width:20px;height:20px;margin-top:1px;accent-color:var(--red)}
 .sum{grid-column:1/-1;display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);padding-top:10px;font-variant-numeric:tabular-nums}
 </style>
@@ -611,7 +618,7 @@ function bankFor(){ensureBanks();const L=C.banks;const i=S.bankSel===''||S.bankS
   return (i>=0&&L[i])||L.find(b=>b.cur===S.currency)||L.find(b=>!b.cur)||L[0]||{}}
 const bankLabel=(b,i)=>`${b.cur||'Tüm para birimleri'} · ${b.name||'Banka '+(i+1)}${b.iban?' · '+b.iban.slice(-6):''}`;
 function bankOpts(){ensureBanks();const el=$('#bankSel');if(!el)return;el.innerHTML=`<option value="">Otomatik (para birimine göre)</option>`+C.banks.map((b,i)=>`<option value="${i}">${esc(bankLabel(b,i))}</option>`).join('');el.value=S.bankSel??''}
-function renderBanks(){ensureBanks();$('#banksBox').innerHTML=C.banks.map((b,i)=>`<div class="bk">
+function renderBanks(){ensureBanks();$('#banksBox').innerHTML=C.banks.map((b,i)=>`<div class="bk" data-cur="${esc(b.cur||'ALL')}">
 <label class="f">Para birimi<select data-bk="${i}" data-bf="cur"><option value="">Tüm para birimleri</option>${CURS.map(c=>`<option${c===b.cur?' selected':''}>${c}</option>`).join('')}</select></label>
 <label class="f">Banka<input data-bk="${i}" data-bf="name" value="${esc(b.name)}"></label>
 <label class="f">Şube<input data-bk="${i}" data-bf="branch" value="${esc(b.branch)}"></label>
@@ -770,7 +777,7 @@ $('#ovArc').addEventListener('click',async e=>{
 /* settings */
 function setForm(){renderBanks();$$('#ovSet [data-c]').forEach(el=>{el.value=get(C,el.dataset.c)??''});[['#lg1','logo'],['#lg2','logo2'],['#lg3','agentLogo']].forEach(([s,k])=>{$(s).src=C[k]||'';$(s).style.visibility=C[k]?'visible':'hidden'})}
 $('#bSet').onclick=()=>{setForm();$('#setMsg').textContent='';open('#ovSet')};
-$('#ovSet').addEventListener('input',e=>{const t=e.target;if(t.dataset.bk!=null){const b=C.banks[+t.dataset.bk];if(b){b[t.dataset.bf]=t.value;if(t.dataset.bf==='cur'||t.dataset.bf==='name')t.closest('.bk').querySelector('.bkt').textContent='Hesap '+(+t.dataset.bk+1)+(b.cur?' · '+b.cur:'');bankOpts();renderPv();$('#setMsg').textContent='Kaydedilmedi'}return}if(t.dataset.c){set(C,t.dataset.c,t.value);renderPv();$('#setMsg').textContent='Kaydedilmedi'}});
+$('#ovSet').addEventListener('input',e=>{const t=e.target;if(t.dataset.bk!=null){const b=C.banks[+t.dataset.bk];if(b){b[t.dataset.bf]=t.value;if(t.dataset.bf==='cur')t.closest('.bk').dataset.cur=b.cur||'ALL';if(t.dataset.bf==='cur'||t.dataset.bf==='name')t.closest('.bk').querySelector('.bkt').textContent='Hesap '+(+t.dataset.bk+1)+(b.cur?' · '+b.cur:'');bankOpts();renderPv();$('#setMsg').textContent='Kaydedilmedi'}return}if(t.dataset.c){set(C,t.dataset.c,t.value);renderPv();$('#setMsg').textContent='Kaydedilmedi'}});
 $('#ovSet').addEventListener('change',e=>{const t=e.target;if(!t.dataset.img||!t.files[0])return;const f=t.files[0],img=new Image(),r=new FileReader();
   r.onload=()=>{img.onload=()=>{const k=Math.min(1,500/img.width,250/img.height),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);C[t.dataset.img]=cv.toDataURL('image/png');setForm();renderPv();$('#setMsg').textContent='Kaydedilmedi'};img.src=r.result};r.readAsDataURL(f)});
 $('#ovSet').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){C[b.dataset.rm]='';setForm();renderPv()}});
