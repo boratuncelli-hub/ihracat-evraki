@@ -140,6 +140,9 @@ button{cursor:pointer}
 .card.doc .f input,.card.doc .f select,.card.doc .sb{background:light-dark(#fdfcff,#17151f)}
 .card.buy{background:light-dark(#f6e9ec,#281a1f);border-color:light-dark(#e6cdd4,#45303a)}
 .card.buy .f input,.card.buy .f select,.card.buy .sb{background:light-dark(#fffcfd,#1f1418)}
+.banks{grid-column:1/-1;display:grid;gap:10px}
+.bk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--fld)}
+.bk .f input,.bk .f select{background:var(--panel)}.bk .row{grid-column:1/-1}.bkt{font-size:14px}
 .ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14.5px}.ck input{width:20px;height:20px;margin-top:1px;accent-color:var(--red)}
 .sum{grid-column:1/-1;display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);padding-top:10px;font-variant-numeric:tabular-nums}
 </style>
@@ -160,6 +163,7 @@ button{cursor:pointer}
   <label class="f">Proforma geçerlilik<input data-k="validUntil" type="date"></label>
   <label class="f">Para birimi<select data-k="currency"><option>AUD</option><option>USD</option><option>EUR</option><option>GBP</option><option>TRY</option><option>CAD</option><option>CHF</option></select></label>
   <label class="f">Teslim şekli (Incoterm)<select data-k="incoterm"><option>EXW</option><option>FCA</option><option>FAS</option><option>FOB</option><option>CFR</option><option>CIF</option><option>CPT</option><option>CIP</option><option>DAP</option><option>DPU</option><option>DDP</option></select></label>
+  <label class="f w">Banka hesabı (faturada yazılacak)<select data-k="bankSel" id="bankSel"></select></label>
   <div class="row"><button class="sb" id="bNo" type="button">Sıradaki numarayı ver</button></div>
 </div></details>
 
@@ -376,13 +380,10 @@ button{cursor:pointer}
     <div class="f">Ana logo<div class="row" style="grid-column:auto"><img class="lgprev" id="lg1" alt=""><input type="file" accept="image/*" data-img="logo" style="max-width:100%"><button class="x" data-rm="logo" type="button">Kaldır</button></div></div>
     <div class="f">Başlık çubuğu logosu<div class="row" style="grid-column:auto"><img class="lgprev" id="lg2" alt=""><input type="file" accept="image/*" data-img="logo2" style="max-width:100%"><button class="x" data-rm="logo2" type="button">Kaldır</button></div></div>
     <label class="f w">İmza / kaşe altı yazısı<input data-c="signer"></label>
-    <h3>Banka</h3>
-    <label class="f">Banka<input data-c="bank.name"></label>
-    <label class="f">Şube<input data-c="bank.branch"></label>
-    <label class="f w">Lehdar (beneficiary)<input data-c="bank.beneficiary"></label>
-    <label class="f w">Lehdar adresi<input data-c="bank.benAddr"></label>
-    <label class="f">SWIFT<input data-c="bank.swift"></label>
-    <label class="f">IBAN<input data-c="bank.iban"></label>
+    <h3>Banka hesapları</h3>
+    <p class="hint">Her para birimi için ayrı hesap ekleyin. Faturada, seçilen para birimine uyan hesap kendiliğinden yazılır; uyan hesap yoksa "Tüm para birimleri" hesabı kullanılır.</p>
+    <div class="banks" id="banksBox"></div>
+    <div class="row"><button class="sb" id="bAddBank" type="button">+ Hesap ekle</button></div>
     <h3>Gümrük müşaviri</h3>
     <label class="f w">Ünvan<input data-c="agent.name"></label>
     <label class="f w">Adres ve telefon<textarea data-c="agent.addr"></textarea></label>
@@ -406,7 +407,7 @@ const SYM={AUD:'A$',USD:'US$',EUR:'€',GBP:'£',TRY:'₺',CAD:'C$',CHF:'CHF'};
 const CNAME={AUD:'AUSTRALIAN DOLLARS',USD:'US DOLLARS',EUR:'EUROS',GBP:'POUNDS STERLING',TRY:'TURKISH LIRAS',CAD:'CANADIAN DOLLARS',CHF:'SWISS FRANCS'};
 const PLURAL={SACK:'SACKS',CARTON:'CARTONS',PALLET:'PALLETS',BALE:'BALES',BOX:'BOXES',ROLL:'ROLLS',PACKAGE:'PACKAGES',CRATE:'CRATES'};
 
-const blankC=()=>({name:'',addr1:'',addr2:'',tel:'',email:'',taxNo:'',prefix:'IHR',wordmark:'',wordColor:'#e30613',subtitle:'',logo:'',logo2:'',signer:'',agentLogo:'',bank:{name:'',branch:'',beneficiary:'',benAddr:'',swift:'',iban:''},agent:{name:'',addr:''}});
+const blankC=()=>({banks:[],name:'',addr1:'',addr2:'',tel:'',email:'',taxNo:'',prefix:'IHR',wordmark:'',wordColor:'#e30613',subtitle:'',logo:'',logo2:'',signer:'',agentLogo:'',bank:{name:'',branch:'',beneficiary:'',benAddr:'',swift:'',iban:''},agent:{name:'',addr:''}});
 const blankS=()=>({id:uid(),invNo:'',ciNo:'',date:today(),validUntil:'',currency:'USD',incoterm:'EXW',originCountry:'TÜRKİYE',packMode:'sum',mergeOn:false,mergeWords:'5',goodsX:[],payment:'CASH IN ADVANCE',paymentTr:'PEŞİN ÖDEME',origin:'THE GOODS ARE OF TURKISH ORIGIN',declaration:'The exporter of the products covered by this document declares that, except where otherwise clearly indicated, these products are of Turkish preferential origin.',buyer:{company:'',contact:'',address:'',city:'',country:'',phone:'',email:'',taxLabel:'VAT',taxNo:'',taxLabel2:'',taxNo2:''},notify:'SAME AS CONSIGNEE',items:[{ref:'',desc:'',hs:'',qty:'',unit:'PCS',price:''}],packs:[{desc:'',marks:'',qty:'',type:'SACK',net:'',gross:'',m3:''}],goodsEn:'',goodsTr:'',hs:'',marks:'',notes:'',ship:{mode:'SEA',pol:'',pod:'',delivery:'',vessel:'',booking:'',blNo:'',container:'',seal:'',freight:'PREPAID',blType:'ORIGINAL'},extra:{freight:'',insurance:'',discount:''}});
 const merge=(b,o)=>{for(const k in o){if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k])&&b[k]&&typeof b[k]==='object')merge(b[k],o[k]);else b[k]=o[k]}return b};
 
@@ -493,7 +494,7 @@ function invoice(kind){
   const ex=ci?[['Subtotal',T.sub],['Discount',-T.dis]].filter((r,i)=>i===0?T.dis:r[1]):[];
   const sum=`<div class="sum"><div>${kvT([['Gross weight',kg(T.pk.gross)],['Net weight',kg(T.pk.net)],['Volume',fmt(T.pk.m3,2)+' m³'],['Packages',T.pk.qty?fmt(T.pk.qty,0)+' '+T.pkName:'']])}<div class="wd">Say: ${esc(CNAME[c]||c)} ${words(grand)} only.</div></div>
 <table class="tt">${ex.map(([a,v])=>`<tr><td>${a}</td><td>${v<0?'− ':''}${esc(money(Math.abs(v)))}</td></tr>`).join('')}<tr class="g"><td>TOTAL ${ci?'AMOUNT':'VALUE'}</td><td>${esc(money(grand))}</td></tr></table></div>`;
-  const B=C.bank;
+  const B=bankFor();
   const bank=(B.name||B.iban)?`<div class="bx"><h3>BANK DETAILS</h3><div class="bank">${kvT([['Bank',B.name],['Branch',B.branch],['Beneficiary',`${esc(B.beneficiary)}${B.benAddr?`<br><span class="dim">${esc(B.benAddr)}</span>`:''}`,1]])}${kvT([['SWIFT',`<b>${esc(B.swift)}</b>`,1],['IBAN',`<b>${esc(B.iban)}</b>`,1],['Payment',S.payment]])}</div></div>`:'';
   const decl=`${S.notes?`<div class="note" style="margin-bottom:6px">${esc(S.notes)}</div>`:''}${!ci&&S.validUntil?`<div class="note" style="margin-bottom:6px">This proforma invoice is valid until ${esc(dTR(S.validUntil))}.</div>`:''}<div class="decl">${esc([S.origin,S.declaration].filter(Boolean).join('. ').replace(/\.\./g,'.'))}</div>`;
   return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',meta)},{h:`<div class="bx3">${box('EXPORTER / SELLER',sellerBody())}${box('BUYER / CONSIGNEE',buyerBody())}${box('TERMS OF DELIVERY',termsBody())}</div>`},{t:{open:`<table class="t"><thead>${head}</thead><tbody>`,close:'</tbody></table>',rows,foot}},{h:sum},bank?{h:bank}:null,{h:sigSeg(decl)}].filter(Boolean)};
@@ -603,7 +604,24 @@ function renderPv(){
 if(document.fonts)document.fonts.ready.then(()=>renderPv());
 
 /* ---------- form ---------- */
+/* ---------- banka hesapları: para birimine göre ---------- */
+const CURS=['AUD','USD','EUR','GBP','TRY','CAD','CHF'];
+function ensureBanks(){if(!Array.isArray(C.banks)||!C.banks.length){const b=C.bank||{};C.banks=[{cur:'',name:b.name||'',branch:b.branch||'',beneficiary:b.beneficiary||'',benAddr:b.benAddr||'',swift:b.swift||'',iban:b.iban||''}]}}
+function bankFor(){ensureBanks();const L=C.banks;const i=S.bankSel===''||S.bankSel==null?-1:+S.bankSel;
+  return (i>=0&&L[i])||L.find(b=>b.cur===S.currency)||L.find(b=>!b.cur)||L[0]||{}}
+const bankLabel=(b,i)=>`${b.cur||'Tüm para birimleri'} · ${b.name||'Banka '+(i+1)}${b.iban?' · '+b.iban.slice(-6):''}`;
+function bankOpts(){ensureBanks();const el=$('#bankSel');if(!el)return;el.innerHTML=`<option value="">Otomatik (para birimine göre)</option>`+C.banks.map((b,i)=>`<option value="${i}">${esc(bankLabel(b,i))}</option>`).join('');el.value=S.bankSel??''}
+function renderBanks(){ensureBanks();$('#banksBox').innerHTML=C.banks.map((b,i)=>`<div class="bk">
+<label class="f">Para birimi<select data-bk="${i}" data-bf="cur"><option value="">Tüm para birimleri</option>${CURS.map(c=>`<option${c===b.cur?' selected':''}>${c}</option>`).join('')}</select></label>
+<label class="f">Banka<input data-bk="${i}" data-bf="name" value="${esc(b.name)}"></label>
+<label class="f">Şube<input data-bk="${i}" data-bf="branch" value="${esc(b.branch)}"></label>
+<label class="f">SWIFT<input data-bk="${i}" data-bf="swift" value="${esc(b.swift)}"></label>
+<label class="f w">IBAN<input data-bk="${i}" data-bf="iban" value="${esc(b.iban)}"></label>
+<label class="f w">Lehdar (beneficiary)<input data-bk="${i}" data-bf="beneficiary" value="${esc(b.beneficiary)}"></label>
+<label class="f w">Lehdar adresi<input data-bk="${i}" data-bf="benAddr" value="${esc(b.benAddr)}"></label>
+<div class="row" style="justify-content:space-between"><b class="bkt">Hesap ${i+1}${b.cur?' · '+esc(b.cur):''}</b><span><button class="x" type="button" data-bkcopy="${i}">Çoğalt</button><button class="x" type="button" data-bkdel="${i}">Sil</button></span></div></div>`).join('')}
 function fillForm(){
+  bankOpts();
   $$('#form [data-k]').forEach(el=>{const v=get(S,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''});
   renderLines();renderGoods();
 }
@@ -750,12 +768,18 @@ $('#ovArc').addEventListener('click',async e=>{
 });
 
 /* settings */
-function setForm(){$$('#ovSet [data-c]').forEach(el=>{el.value=get(C,el.dataset.c)??''});[['#lg1','logo'],['#lg2','logo2'],['#lg3','agentLogo']].forEach(([s,k])=>{$(s).src=C[k]||'';$(s).style.visibility=C[k]?'visible':'hidden'})}
+function setForm(){renderBanks();$$('#ovSet [data-c]').forEach(el=>{el.value=get(C,el.dataset.c)??''});[['#lg1','logo'],['#lg2','logo2'],['#lg3','agentLogo']].forEach(([s,k])=>{$(s).src=C[k]||'';$(s).style.visibility=C[k]?'visible':'hidden'})}
 $('#bSet').onclick=()=>{setForm();$('#setMsg').textContent='';open('#ovSet')};
-$('#ovSet').addEventListener('input',e=>{const t=e.target;if(t.dataset.c){set(C,t.dataset.c,t.value);renderPv();$('#setMsg').textContent='Kaydedilmedi'}});
+$('#ovSet').addEventListener('input',e=>{const t=e.target;if(t.dataset.bk!=null){const b=C.banks[+t.dataset.bk];if(b){b[t.dataset.bf]=t.value;if(t.dataset.bf==='cur'||t.dataset.bf==='name')t.closest('.bk').querySelector('.bkt').textContent='Hesap '+(+t.dataset.bk+1)+(b.cur?' · '+b.cur:'');bankOpts();renderPv();$('#setMsg').textContent='Kaydedilmedi'}return}if(t.dataset.c){set(C,t.dataset.c,t.value);renderPv();$('#setMsg').textContent='Kaydedilmedi'}});
 $('#ovSet').addEventListener('change',e=>{const t=e.target;if(!t.dataset.img||!t.files[0])return;const f=t.files[0],img=new Image(),r=new FileReader();
   r.onload=()=>{img.onload=()=>{const k=Math.min(1,500/img.width,250/img.height),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);C[t.dataset.img]=cv.toDataURL('image/png');setForm();renderPv();$('#setMsg').textContent='Kaydedilmedi'};img.src=r.result};r.readAsDataURL(f)});
 $('#ovSet').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){C[b.dataset.rm]='';setForm();renderPv()}});
+$('#bAddBank').onclick=()=>{ensureBanks();const used=C.banks.map(b=>b.cur);const last=C.banks.at(-1)||{};C.banks.push({cur:CURS.find(c=>!used.includes(c))||'',name:last.name||'',branch:last.branch||'',beneficiary:last.beneficiary||'',benAddr:last.benAddr||'',swift:last.swift||'',iban:''});renderBanks();bankOpts();$('#setMsg').textContent='Kaydedilmedi';const bx=$('#banksBox').lastElementChild;bx.scrollIntoView({block:'center'});bx.querySelector('[data-bf=iban]').focus()};
+$('#banksBox').addEventListener('click',e=>{const d=e.target.closest('[data-bkdel]'),c=e.target.closest('[data-bkcopy]');
+  if(c){const b=C.banks[+c.dataset.bkcopy];C.banks.splice(+c.dataset.bkcopy+1,0,{...b,cur:'',iban:''});renderBanks();bankOpts();$('#setMsg').textContent='Kaydedilmedi';return}
+  if(!d)return;if(C.banks.length<=1){$('#setMsg').textContent='En az bir hesap kalmalı.';return}
+  if(d.textContent!=='Emin misiniz?'){d.textContent='Emin misiniz?';return}
+  const i=+d.dataset.bkdel;C.banks.splice(i,1);if(S.bankSel!==''&&S.bankSel!=null){const k=+S.bankSel;S.bankSel=k===i?'':k>i?String(k-1):S.bankSel}renderBanks();bankOpts();renderPv();$('#setMsg').textContent='Kaydedilmedi'});
 $('#bSetSave').onclick=async()=>{$('#setMsg').textContent='Kaydediliyor…';try{await store.setSettings(C);$('#setMsg').textContent='Kaydedildi'}catch{$('#setMsg').textContent='Kaydedilemedi'}};
 
 /* ---------- Katalogdan ekle: search, tick several products, give quantities, add at once ---------- */
@@ -979,7 +1003,7 @@ async function loadAll(){
   try{SHIPS=await store.list('shipments')}catch{SHIPS=[]}
   try{CUST=await store.list('customers')}catch{CUST=[]}
   try{PROD=await store.list('products')}catch{PROD=[]}
-  custPick();prodDL();
+  custPick();prodDL();bankOpts();
   if(!lsd.draft&&SHIPS.length){openShip(SHIPS.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0])}else{renderPv();status()}
 }
 /* ---------- yedek: indir / yükle ---------- */
