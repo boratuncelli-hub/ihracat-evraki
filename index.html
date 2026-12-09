@@ -714,7 +714,7 @@ $('#bCat').onclick=async e=>{const b=e.target,L=S.items.filter(i=>i.desc);if(!L.
   prodDL();b.textContent=ok===L.length?`${ok} ürün kaydedildi`:`${ok}/${L.length} kaydedildi`;setTimeout(()=>b.textContent='Ürünleri kataloğa kaydet',2000)};
 $('#items').addEventListener('keydown',e=>{
   const t=e.target,tr=t.closest('tr');if(!tr||!t.dataset.f)return;const i=+tr.dataset.i,f=t.dataset.f;
-  if(e.key==='Enter'){e.preventDefault();if(i===S.items.length-1){S.items.push(newItem());renderLines();changed()}focusCell(i+1,f)}
+  if(e.key==='Enter'){e.preventDefault();if(i===S.items.length-1){S.items.push(newItem());renderLines();changed()}focusCell(i+1,f==='price'?'ref':f)}
   else if(t.tagName==='INPUT'&&(e.key==='ArrowDown'||e.key==='ArrowUp')&&!(f==='desc'&&e.altKey)){const j=i+(e.key==='ArrowDown'?1:-1);if(j>=0&&j<S.items.length){e.preventDefault();focusCell(j,f)}}
 });
 $('#items').addEventListener('paste',e=>{
