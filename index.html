@@ -669,6 +669,8 @@ function renderLines(){
 <div class="ft"><span>Ambalaj ${n+1}</span><button class="x" type="button" data-del="packs:${n}">Sil</button></div></div>`).join('');
   sums();
 }
+function fillRow(n){const tr=document.querySelector(`#items tr[data-i="${n}"]`),it=S.items[n];if(!tr||!it)return renderLines();
+  tr.querySelectorAll('[data-f]').forEach(el=>{if(el!==document.activeElement||el.dataset.f!=='desc')el.value=it[el.dataset.f]??''})}
 function sums(){
   const T=tot();{const a=T.items.filter(i=>i.desc||i.q||i.ref),m=S.mergeOn?mergeItems(a).length:a.length;$('#mrgInfo').textContent=S.mergeOn?`${a.length} satır → ${m} kalem`:''}
   T.items.forEach((i,n)=>{const e=document.querySelector(`[data-lv="${n}"]`);if(e)e.textContent=money(i.v)});
@@ -685,13 +687,13 @@ document.addEventListener('input',e=>{
   if(t.dataset.k){set(S,t.dataset.k,t.type==='checkbox'?t.checked:t.value);if(t.dataset.k==='invNo')status();changed();return}
   const row=t.closest('[data-arr]');
   if(row&&t.dataset.f){const it=S[row.dataset.arr][+row.dataset.i];it[t.dataset.f]=t.value;
-    if(row.dataset.arr==='items'&&t.dataset.f==='desc'){const p=PROD.find(p=>p.desc===t.value);if(p){Object.assign(it,{ref:p.ref||it.ref,hs:p.hs||it.hs,unit:p.unit||it.unit,price:p.price||it.price});renderLines();focusCell(+row.dataset.i,'desc')}}
+    if(row.dataset.arr==='items'&&t.dataset.f==='desc'){const p=PROD.find(p=>p.desc===t.value);if(p){Object.assign(it,{ref:p.ref||it.ref,hs:p.hs||it.hs,unit:p.unit||it.unit,price:p.price||it.price});fillRow(+row.dataset.i)}}
     changed()}
 });
 document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.dataset.f){changed()}});
 document.addEventListener('change',e=>{const t=e.target,row=t.closest('#items tr');if(!row||t.dataset.f!=='ref')return;const it=S.items[+row.dataset.i];if(!it)return;
   const v=t.value.trim().toLocaleUpperCase('tr');const p=v&&PROD.find(p=>String(p.ref||'').trim().toLocaleUpperCase('tr')===v&&p.desc);
-  if(p){Object.assign(it,{ref:p.ref,desc:p.desc,hs:p.hs||it.hs,unit:p.unit||it.unit,price:p.price||it.price});renderLines();changed()}});
+  if(p){Object.assign(it,{ref:p.ref,desc:p.desc,hs:p.hs||it.hs,unit:p.unit||it.unit,price:p.price||it.price});fillRow(+row.dataset.i);changed()}});
 document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.del){const[a,n]=b.dataset.del.split(':');S[a].splice(+n,1);if(!S[a].length)S[a].push(a==='items'?blankS().items[0]:blankS().packs[0]);renderLines();changed()}
