@@ -51,15 +51,17 @@ button{cursor:pointer}
     <button class="btn" id="bArc">Arşiv</button>
     <button class="btn" id="bSet">Firma ayarları</button>
     <button class="btn" id="bOut" hidden>Çıkış</button>
+    <button class="btn pvb" id="bPv" type="button">Belgeleri gör</button>
     <button class="btn p" id="bSave">Kaydet</button>
   </div>
 </header>
 
 <style>
-.wrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:20px;padding:20px max(3vw,14px);max-width:1500px;margin:auto;align-items:start}
+.wrap{display:block;padding:20px max(3vw,14px);max-width:1320px;margin:auto}
+.btn.pvb{background:#fff;color:#16181c;border-color:#fff}
 .sw{display:none}
-@media(min-width:1180px){.wrap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);padding-top:12px}.sw{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;margin:12px max(3vw,14px) 0}.sw button{flex:1;min-height:40px;border:0;border-radius:7px;background:transparent;font-weight:600}.sw button.on{background:var(--ink);color:var(--bg)}body[data-v=form] .pvcol{display:none}body[data-v=pv] .form{display:none}}
+@media(min-width:1100px){.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.form>*{grid-column:1/-1}.form>.card.doc{grid-column:1}.form>.card.buy{grid-column:2;grid-row:span 2}}
+@media(max-width:900px){.wrap{padding-top:12px}.sw-off{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px;margin:12px max(3vw,14px) 0}.sw button{flex:1;min-height:40px;border:0;border-radius:7px;background:transparent;font-weight:600}.sw button.on{background:var(--ink);color:var(--bg)}body[data-v=form] .pvcol{display:none}body[data-v=pv] .form{display:none}}
 .form{display:grid;gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .card>summary{list-style:none;cursor:pointer;padding:13px 16px;font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:8px}
@@ -153,7 +155,7 @@ button{cursor:pointer}
 .ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14.5px}.ck input{width:20px;height:20px;margin-top:1px;accent-color:var(--red)}
 .sum{grid-column:1/-1;display:flex;justify-content:space-between;font-weight:800;border-top:1px solid var(--line);padding-top:10px;font-variant-numeric:tabular-nums}
 </style>
-<nav class="sw" id="sw"><button data-v="form" class="on">Form</button><button data-v="pv">Önizleme</button></nav>
+<nav class="sw" id="sw" hidden><button data-v="form" class="on">Form</button><button data-v="pv">Önizleme</button></nav>
 <main class="wrap">
 <section class="form" id="form">
 
@@ -190,7 +192,7 @@ button{cursor:pointer}
 </div></details>
 
 <details class="card prod" open><summary>Ürünler <small id="itCount"></small></summary><div id="itHome"><div class="bd" id="itBody">
-  <div class="gw"><table class="grid"><colgroup><col style="width:30px"><col style="width:120px"><col style="min-width:220px"><col style="width:82px"><col style="width:66px"><col style="width:74px"><col style="width:76px"><col style="width:100px"><col style="width:34px"></colgroup>
+  <div class="gw"><table class="grid"><colgroup><col style="width:30px"><col style="width:200px"><col style="min-width:220px"><col style="width:82px"><col style="width:66px"><col style="width:74px"><col style="width:76px"><col style="width:100px"><col style="width:34px"></colgroup>
   <thead><tr><th class="no">#</th><th>Ürün</th><th>Açıklama</th><th>GTİP</th><th class="n">Miktar</th><th>Birim</th><th class="n">Birim fiyat</th><th class="n">Tutar</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
   <datalist id="prodList"></datalist><datalist id="refList"></datalist>
   <div class="row"><button class="sb p" id="bPick" type="button" style="background:var(--red);color:#fff;border-color:var(--red)">Katalogdan ekle</button><button class="sb" id="bAddIt" type="button">+ Satır ekle</button><button class="sb" id="bBig" type="button">Tam ekran tablo</button><button class="sb" id="bCat" type="button">Ürünleri kataloğa kaydet</button><button class="sb r" id="bClrIt" type="button">Tabloyu temizle</button></div>
@@ -228,8 +230,13 @@ button{cursor:pointer}
 </section>
 
 <style>
-.pvcol{position:sticky;top:76px;display:grid;gap:10px}
-@media(max-width:900px){.pvcol{position:static}}
+.pvcol{display:none}
+body.pvopen{overflow:hidden}
+body.pvopen .pvcol{display:block;position:fixed;inset:0;z-index:40;overflow:auto;background:light-dark(#dfe2e7,#0d0f12);padding:0 max(3vw,14px) 40px}
+.pvbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 0;background:inherit;max-width:960px;width:100%;margin:0 auto}
+.pvbar b{font-size:18px;margin-right:auto}
+.pvbar .sb{min-width:110px;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.pvopen .pvcol>.pv{max-width:960px;width:100%;margin:0 auto 10px}
 .tabs{display:flex;gap:4px;overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px}
 .tabs button{flex:1 0 auto;min-height:40px;border:0;border-radius:7px;background:transparent;font-weight:600;font-size:14px;padding:0 12px;white-space:nowrap}
 .tabs button.on{background:var(--red);color:#fff}
@@ -239,7 +246,8 @@ button{cursor:pointer}
 .msg{font-size:13px;color:var(--mut)}
 #off{position:fixed;left:-20000px;top:0;width:794px}
 </style>
-<section class="pvcol" id="pvcol">
+<section class="pvcol" id="pvcol" role="dialog" aria-label="Belge önizleme">
+  <div class="pvbar"><b>Belgeler</b><button class="sb" id="pvClose" type="button">Kapat (Esc)</button></div>
   <div class="tabs" id="tabs">
     <button data-d="pi" class="on">Proforma</button><button data-d="ci">Commercial Invoice</button><button data-d="pl">Packing List</button><button data-d="bl">Konşimento</button>
   </div>
@@ -742,6 +750,10 @@ function openShip(s,copy){S=merge(blankS(),JSON.parse(JSON.stringify(s)));if(cop
 $('#bNew').onclick=()=>{const keep={currency:S.currency,payment:S.payment,paymentTr:S.paymentTr,goodsEn:S.goodsEn,goodsTr:S.goodsTr,hs:S.hs};S=merge(blankS(),keep);isSample=false;dirty=true;fillForm();renderPv();status();applyNo();window.scrollTo(0,0)};
 
 /* tabs & switch */
+function pvOpen(on){document.body.classList.toggle('pvopen',on);$('#bPv').textContent=on?'Forma dön':'Belgeleri gör';if(on){renderPv();requestAnimationFrame(fit);$('#pvcol').scrollTop=0}}
+$('#bPv').onclick=()=>pvOpen(!document.body.classList.contains('pvopen'));
+$('#pvClose').onclick=()=>pvOpen(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pvopen')&&!document.querySelector('.ov.on'))pvOpen(false)});
 $('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.d;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderPv()};
 $('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.v=b.dataset.v;$$('#sw button').forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.v==='pv')requestAnimationFrame(fit);window.scrollTo(0,0)};
 document.body.dataset.v='form';
