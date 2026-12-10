@@ -301,7 +301,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pg .kv td{padding:1.5px 0;vertical-align:top;font-size:8.8px}
 .pg .kv td:first-child{color:#777;width:40%;padding-right:6px}
 .pg .t th{background:#f0f0f0;font-size:7.8px;font-weight:700;color:#444;text-align:left;padding:5px 6px;border-bottom:1px solid #1b1b1b;white-space:nowrap}
-.pg .t td{padding:3px 6px;border-bottom:1px solid #e4e4e4;font-size:8.8px;vertical-align:top}
+.pg .t td{padding:2px 6px;border-bottom:1px solid #e4e4e4;font-size:8.6px;line-height:1.2;vertical-align:top}
 .pg .t tr.z td{background:#fafafa}
 .pg .t tr.tf td{border-top:1px solid #1b1b1b;border-bottom:0;font-weight:700;background:#fff}
 .pg .n,.pg .t th.n{text-align:right;white-space:nowrap}
@@ -529,7 +529,7 @@ function invoice(kind){
   if(!ci&&S.validUntil)meta.push(['Valid until',dTR(S.validUntil)]);
   const L=mergeItems(T.items.filter(i=>i.desc||i.q||i.ref));
   const hasRef=L.some(i=>i.ref);
-  const head=`<tr><th class="c" style="width:26px">NO</th>${hasRef?'<th style="width:118px">ITEM / PRODUCT</th>':''}<th>DESCRIPTION OF GOODS</th>${ci?'<th class="c">HS / TARIFF<br>CODE</th><th class="c">ORIGIN</th>':''}<th class="n">QTY</th><th class="c">UNIT</th><th class="n">UNIT PRICE<br>(${c})</th><th class="n">AMOUNT<br>(${c})</th></tr>`;
+  const head=`<tr><th class="c" style="width:26px">NO</th>${hasRef?'<th style="width:140px">ITEM / PRODUCT</th>':''}<th>DESCRIPTION OF GOODS</th>${ci?'<th class="c">HS / TARIFF<br>CODE</th><th class="c">ORIGIN</th>':''}<th class="n">QTY</th><th class="c">UNIT</th><th class="n">UNIT PRICE<br>(${c})</th><th class="n">AMOUNT<br>(${c})</th></tr>`;
   const rows=L.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td>${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${ci?`<td class="c">${esc(i.hs||S.hs)}</td><td class="c">${esc(S.originCountry)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td><td class="n">${fmt(i.p,2,4)}</td><td class="n">${fmt(i.v)}</td></tr>`);
   const span=(hasRef?3:2)+(ci?2:0);
   const foot=`<tr class="tf"><td colspan="${span}">TOTAL</td><td></td><td></td><td></td><td class="n">${fmt(T.sub)}</td></tr>`;
@@ -566,7 +566,7 @@ function packing(){
       foot:P.length>1?`<tr class="tf"><td>TOTAL</td><td class="n">${fmt(T.pk.qty,0)}</td><td></td><td class="n">${fmt(T.pk.net,2)}</td><td class="n">${fmt(T.pk.gross,2)}</td><td class="n">${fmt(T.pk.m3,2)}</td></tr>`:''};
   }
   const gl=mergeItems(T.items.filter(i=>i.desc||i.ref)),hasHs=gl.some(i=>i.hs||S.hs),hasRef=gl.some(i=>i.ref);
-  const it={open:`<table class="t"><thead><tr><th class="c" style="width:26px">NO</th>${hasRef?'<th style="width:118px">ITEM / PRODUCT</th>':''}<th>CONTENTS / ITEM DESCRIPTION</th>${hasHs?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th></tr></thead><tbody>`,close:'</tbody></table>',
+  const it={open:`<table class="t"><thead><tr><th class="c" style="width:26px">NO</th>${hasRef?'<th style="width:140px">ITEM / PRODUCT</th>':''}<th>CONTENTS / ITEM DESCRIPTION</th>${hasHs?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th></tr></thead><tbody>`,close:'</tbody></table>',
     rows:gl.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td>${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${hasHs?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td></tr>`),
     foot:''};
   const ship=kvT([['Goods',allGoods().map(g=>g.en||g.tr).filter(Boolean).join(', ')],['HS / Tariff code',[...new Set(allGoods().map(g=>g.hs).filter(Boolean))].join(', ')],['Incoterms',S.incoterm+(place()?' '+place():'')],['Country of origin',S.originCountry]]);
@@ -593,6 +593,7 @@ const DOCNAME={pi:'Proforma',ci:'Commercial_Invoice',pl:'Packing_List',bl:'Shipp
 
 /* ---------- pagination: fill each A4 page, carry table rows to the next ---------- */
 const AV=1023;
+const MAXR=40;
 function paginate(kind,host){
   const D=DOCS[kind]();host.innerHTML='';const pages=[];let inner,last=null;
   const newPage=cont=>{const pg=document.createElement('div');pg.className='pg';pg.style.setProperty('--acc',ACC());pg.innerHTML='<div class="pgi"></div><div class="pf"></div>';host.appendChild(pg);pages.push(pg);inner=pg.firstElementChild;if(cont)inner.insertAdjacentHTML('beforeend',D.cont)};
@@ -609,7 +610,7 @@ function paginate(kind,host){
       const R=sg.t.rows.concat(sg.t.foot?[sg.t.foot]:[]);
       for(const h of R){
         const tr=row(h);t.tb.appendChild(tr);
-        if(fits())continue;
+        if(fits()&&(tr.classList.contains('tf')||t.tb.querySelectorAll('tr:not(.tf)').length<=MAXR))continue;
         tr.remove();
         let moved=[];
         if(t.tb.children.length<2&&inner.children.length>base()+1){moved=[...t.tb.children];t.el.remove()}
