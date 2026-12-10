@@ -198,7 +198,7 @@ button{cursor:pointer}
   <div class="gw"><table class="grid"><colgroup><col style="width:30px"><col style="width:200px"><col style="min-width:220px"><col style="width:82px"><col style="width:66px"><col style="width:74px"><col style="width:76px"><col style="width:100px"><col style="width:34px"><col style="width:104px"></colgroup>
   <thead><tr><th class="no">#</th><th>Ürün</th><th>Açıklama</th><th>GTİP</th><th class="n">Miktar</th><th>Birim</th><th class="n">Birim fiyat</th><th class="n">Tutar</th><th></th><th></th></tr></thead><tbody id="items"></tbody></table></div>
   <datalist id="prodList"></datalist><datalist id="refList"></datalist>
-  <div class="row"><button class="sb p" id="bPick" type="button" style="background:var(--red);color:#fff;border-color:var(--red)">Katalogdan ekle</button><button class="sb" id="bAddIt" type="button">+ Satır ekle</button><button class="sb" id="bBig" type="button">Tam ekran tablo</button><button class="sb" id="bCat" type="button">Ürünleri kataloğa kaydet</button><button class="sb r" id="bClrIt" type="button">Tabloyu temizle</button></div>
+  <div class="row"><button class="sb p" id="bPick" type="button" style="background:var(--red);color:#fff;border-color:var(--red)">Katalogdan ekle</button><button class="sb qbtn" id="bQuick" type="button">Hızlı giriş</button><button class="sb" id="bAddIt" type="button">+ Satır ekle</button><button class="sb" id="bBig" type="button">Tam ekran tablo</button><button class="sb" id="bCat" type="button">Ürünleri kataloğa kaydet</button><button class="sb r" id="bClrIt" type="button">Tabloyu temizle</button></div>
   <div class="row mrg"><label class="ck" style="padding:0"><input type="checkbox" data-k="mergeOn"> <span>Belgelerde aynı ürünleri tek kalemde topla</span></label>
   <label class="f" style="grid-template-columns:auto 4.5em;align-items:center;column-gap:8px">Adın ilk<select data-k="mergeWords"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>8</option></select></label><span class="msg">kelimesi ve fiyatı aynıysa · <b id="mrgInfo"></b></span></div>
   <p class="hint">Excel'den satırları kopyalayıp bir hücreye yapıştırabilirsiniz (sütun sırası: Ürün, Açıklama, GTİP, Miktar, Birim, Birim fiyat). Enter alt satıra geçer, son satırda yeni satır açar; ↑ ↓ satırlar arasında gezer. Ürün sütununa kayıtlı bir ürün adı (örneğin YARNART BABY) ya da açıklamaya kayıtlı bir açıklama yazınca diğer alanlar kendiliğinden dolar.</p>
@@ -342,6 +342,12 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .dlg .hd{display:flex;align-items:center;gap:10px}.dlg .hd h2{margin-right:auto}
 .dlg h3{grid-column:1/-1;margin:8px 0 0;font-size:15px}
 .lst{display:grid;gap:6px}
+.qbtn{font-weight:600;background:light-dark(#fff4d6,#2a2210);border-color:light-dark(#e3c46b,#6b5520);color:light-dark(#7a5a00,#f0cf72)}
+.dlg.qd{width:min(860px,100%)}.qd textarea{font:inherit;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.qt{width:100%;border-collapse:collapse;font-size:14px}.qt th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px}.qt td{padding:5px 6px;border-top:1px solid var(--line)}
+.qt td.src{color:var(--mut);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qt select,.qt input{font:inherit;width:100%;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.qt input{width:80px;text-align:right}.qt tr.bad td{background:light-dark(#fdeceb,#2a1514)}.qt tr.bad select{border-color:var(--red)}.qt .st{font-size:12px;white-space:nowrap}.qt .st.ok{color:light-dark(#1f6b32,#8fd19e)}.qt .st.no{color:var(--red)}
+.qact{display:flex;justify-content:flex-end;align-items:center;gap:8px}#qSum{margin-right:auto;font-size:13px;color:var(--mut)}
 .nrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.nadd{min-height:42px;font-weight:600;background:light-dark(#e8f4ea,#16241a);border-color:light-dark(#9cc7a4,#3d6b47);color:light-dark(#1f6b32,#8fd19e)}
 .dlg form.nf{border:1px solid light-dark(#9cc7a4,#3d6b47);background:light-dark(#f3faf4,#121c15);border-radius:12px;padding:14px}.nf h3{margin:0;color:var(--ink);font-size:15px}
 .nact{display:flex!important;justify-content:flex-end;align-items:center;gap:8px}.nact .nmsg{margin-right:auto;color:var(--red);font-size:13px}.nok{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
@@ -352,6 +358,12 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .lgprev{height:44px;max-width:160px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px}
 </style>
 <div class="ov" id="ovGrid"><div class="dlg"><div class="hd"><h2>Ürünler</h2><button class="sb" data-close>Kapat</button></div><div id="gridSlot"></div></div></div>
+<div class="ov" id="ovQ"><div class="dlg qd">
+  <div class="hd"><h2>Hızlı giriş</h2><button class="sb" data-close>Kapat</button></div>
+  <label class="f">Müşterinin mesajını buraya yapıştırın — her satıra (ya da virgülle ayırarak) bir ürün ve miktar<textarea id="qTxt" rows="6" placeholder="puffy 80 paket&#10;puffy color 60&#10;bella 100 - 20 pk"></textarea></label>
+  <div id="qOut"></div>
+  <div class="qact"><span id="qSum"></span><button class="sb" data-close>Vazgeç</button><button class="sb nok" id="qAdd" type="button" disabled>Tabloya ekle</button></div>
+</div></div>
 <div class="ov" id="ovCat"><div class="dlg cat">
   <div class="hd"><h2>Katalogdan ekle</h2><button class="sb" id="catClose" type="button">Kapat</button></div>
   <input id="catQ" type="search" placeholder="Ara: ürün adı ya da açıklama (örn. yarnart cotton)" autocomplete="off" aria-label="Katalogda ara">
@@ -818,6 +830,28 @@ $('#nfPrd').onsubmit=async e=>{e.preventDefault();const f=e.target,v=nfVal(f),m=
   let h=0;for(const ch of nrm(v.ref)+'|'+nrm(v.desc))h=(h*31+ch.charCodeAt(0))>>>0;const id='p'+h.toString(16);
   if(PROD.some(x=>nrm(x.ref)===nrm(v.ref)&&nrm(x.desc)===nrm(v.desc))&&!f.dataset.ow){f.dataset.ow=1;m.textContent='Bu ürün katalogda var. Üzerine yazmak için tekrar basın.';return}delete f.dataset.ow;
   const pr={...v,id};try{await store.put('products',id,pr);PROD=PROD.filter(x=>x.id!==id&&!(nrm(x.ref)===nrm(v.ref)&&nrm(x.desc)===nrm(v.desc))).concat(pr);prodDL();catMark();f.hidden=true;$('#prdQ').value='';arcRender()}catch{m.textContent='Kaydedilemedi'}};
+/* ---------- Hızlı giriş: paste an order message, match products from the catalog ---------- */
+const qf=v=>String(v||'').toLocaleUpperCase('tr').replace(/[İI]/g,'I').replace(/Ş/g,'S').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ö/g,'O').replace(/Ç/g,'C').replace(/[^A-Z0-9]+/g,' ').trim().split(' ').filter(Boolean);
+const QSTOP=new Set(['PAKET','PAKETI','PK','PKT','PCS','PC','ADET','AD','TANE','KG','X','PACK','PACKS','PIECES','BOX','KOLI','TOP','YUMAK']);
+let QROWS=[];
+function qBrands(){const c={};PROD.forEach(p=>{const t=qf(p.ref)[0];if(t)c[t]=(c[t]||0)+1});return new Set(Object.keys(c).filter(k=>c[k]>=3))}
+function qMatch(line,B){const T=qf(line).filter(t=>!QSTOP.has(t));if(!T.some(t=>/[A-Z]/.test(t)))return null;const lb=T.find(t=>B.has(t));
+  const sc=PROD.map((p,i)=>{const r=qf(p.ref||p.desc),br=B.has(r[0])?r[0]:'',core=br?r.slice(1):r;if(lb&&br&&lb!==br)return null;
+    const used=new Set();let m=0;core.forEach(c=>{const k=T.findIndex((t,j)=>!used.has(j)&&t!==lb&&(t===c||(t.length>=3&&!/^\d+$/.test(t)&&c.startsWith(t))));if(k>=0){used.add(k);m++}});
+    if(!m||!core.some((c,ci)=>/[A-Z]/.test(c)&&T.some((t,j)=>used.has(j)&&/[A-Z]/.test(t))))return null;const extra=T.filter((t,j)=>!used.has(j)&&t!==lb&&/[A-Z]/.test(t)).length;return {i,s:m*10-(core.length-m)*6-extra*5+(lb&&br===lb?3:0)-core.length*.01,used}}).filter(Boolean).sort((a,b)=>b.s-a.s);
+  const best=sc[0]&&sc[0].s>0?sc[0]:null,nums=T.filter((t,j)=>/^\d+([.,]\d+)?$/.test(t)&&!(best&&best.used.has(j)));
+  return {src:line.trim(),pi:best?best.i:-1,qty:nums.length?nums[nums.length-1]:'',alt:sc.slice(0,6).map(x=>x.i)}}
+function qParse(){const B=qBrands();QROWS=$('#qTxt').value.split(/[\n;,]+/).map(l=>l.trim()).filter(Boolean).map(l=>qMatch(l,B)).filter(r=>r&&(r.pi>=0||r.qty));qDraw()}
+function qDraw(){const all=PROD.map((p,i)=>[p,i]).sort((a,b)=>String(a[0].ref).localeCompare(String(b[0].ref),'tr'));
+  $('#qOut').innerHTML=QROWS.length?`<table class="qt"><thead><tr><th>Mesajda yazan</th><th>Bulunan ürün</th><th>Miktar</th><th></th></tr></thead><tbody>${QROWS.map((r,n)=>{const ids=[...new Set(r.alt)];
+    return `<tr class="${r.pi<0?'bad':''}"><td class="src" title="${esc(r.src)}">${esc(r.src)}</td><td><select data-qp="${n}"><option value="-1">— ürün seçin —</option>${ids.length?`<optgroup label="Benzer ürünler">${ids.map(i=>`<option value="${i}"${i===r.pi?' selected':''}>${esc(PROD[i].ref||PROD[i].desc)}</option>`).join('')}</optgroup>`:''}<optgroup label="Tüm katalog">${all.map(([p,i])=>`<option value="${i}"${i===r.pi&&!ids.includes(i)?' selected':''}>${esc(p.ref||p.desc)}</option>`).join('')}</optgroup></select></td><td><input data-qq="${n}" value="${esc(r.qty)}" inputmode="decimal"></td><td class="st ${r.pi<0?'no':'ok'}">${r.pi<0?'bulunamadı':'✓'}</td></tr>`}).join('')}</tbody></table>`:'';
+  const ok=QROWS.filter(r=>r.pi>=0).length,bad=QROWS.length-ok;$('#qSum').textContent=QROWS.length?`${ok} ürün bulundu${bad?`, ${bad} satır için ürün seçin`:''}`:'';$('#qAdd').disabled=!ok}
+$('#qTxt').oninput=qParse;
+$('#qOut').addEventListener('change',e=>{const t=e.target;if(t.dataset.qp){QROWS[+t.dataset.qp].pi=+t.value;qDraw()}});
+$('#qOut').addEventListener('input',e=>{const t=e.target;if(t.dataset.qq)QROWS[+t.dataset.qq].qty=t.value});
+$('#bQuick').onclick=()=>{$('#qTxt').value='';QROWS=[];qDraw();open('#ovQ');$('#qTxt').focus()};
+$('#qAdd').onclick=()=>{const add=QROWS.filter(r=>r.pi>=0).map(r=>{const p=PROD[r.pi];return {...newItem(),ref:p.ref||'',desc:p.desc||'',hs:p.hs||'',unit:p.unit||newItem().unit,price:p.price||'',qty:r.qty}});if(!add.length)return;
+  const l=S.items[S.items.length-1];if(l&&!l.desc&&!l.ref&&!l.qty)S.items.pop();S.items.push(...add);renderLines();changed();close($('#qAdd'))};
 $('#bCus').onclick=()=>{$('#cusQ').value='';$('#nfCus').hidden=true;arcRender();open('#ovCus');$('#cusQ').focus()};
 $('#bPrd').onclick=()=>{$('#prdQ').value='';$('#nfPrd').hidden=true;arcRender();open('#ovPrd');$('#prdQ').focus()};
 let armed=null;
