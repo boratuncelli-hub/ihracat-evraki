@@ -48,7 +48,9 @@ button{cursor:pointer}
   <span class="st" id="saveSt">Yükleniyor…</span>
   <div class="tb">
     <button class="btn" id="bNew">Yeni</button>
-    <button class="btn" id="bArc">Arşiv</button>
+    <button class="btn" id="bArc">Faturalar</button>
+    <button class="btn" id="bCus" type="button">Müşteriler</button>
+    <button class="btn" id="bPrd" type="button">Ürünler</button>
     <button class="btn" id="bSet">Firma ayarları</button>
     <button class="btn" id="bOut" hidden>Çıkış</button>
     <button class="btn pvb" id="bPv" type="button">Belgeleri gör</button>
@@ -372,11 +374,19 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
   <div class="row"><button class="sb" id="noOk" type="button" style="background:var(--ink);color:var(--bg);border-color:var(--ink)">Bu numarayı ver</button><button class="sb" id="noCancel" type="button">Vazgeç</button></div>
 </div></div>
 <div class="ov" id="ovArc"><div class="dlg">
-  <div class="hd"><h2>Arşiv</h2><button class="sb" data-close>Kapat</button></div>
+  <div class="hd"><h2>Faturalar <small id="arcN"></small></h2><button class="sb" data-close>Kapat</button></div>
   <label class="f">Ara (no, alıcı, ülke)<input id="arcQ" type="search"></label>
   <div class="lst" id="arcList"></div>
-  <h3 style="margin-top:6px">Müşteriler</h3><div class="lst" id="custList"></div>
-  <h3 style="margin-top:6px">Ürünler</h3><div class="lst" id="prodL"></div>
+</div></div>
+<div class="ov" id="ovCus"><div class="dlg">
+  <div class="hd"><h2>Müşteriler <small id="cusN"></small></h2><button class="sb" data-close>Kapat</button></div>
+  <label class="f">Ara (firma, şehir, ülke)<input id="cusQ" type="search"></label>
+  <div class="lst" id="custList"></div>
+</div></div>
+<div class="ov" id="ovPrd"><div class="dlg">
+  <div class="hd"><h2>Ürünler <small id="prdN"></small></h2><button class="sb" data-close>Kapat</button></div>
+  <label class="f">Ara (ürün adı, açıklama)<input id="prdQ" type="search"></label>
+  <div class="lst" id="prodL"></div>
 </div></div>
 
 <div class="ov" id="ovSet"><div class="dlg">
@@ -781,21 +791,31 @@ function arcRender(){
   const q=$('#arcQ').value.toLowerCase();
   const L=SHIPS.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).filter(s=>!q||[s.invNo,s.ciNo,s.buyer?.company,s.buyer?.country].join(' ').toLowerCase().includes(q));
   $('#arcList').innerHTML=L.length?L.map(s=>{const T=(()=>{const o=S;S=merge(blankS(),s);const t=tot();S=o;return t})();return`<div class="li"><b>${esc(s.invNo||'—')}</b><span>${esc(s.buyer?.company)} · ${esc(dTR(s.date))} · ${esc(SYM[s.currency]||s.currency)} ${fmt(T.sub)}</span><div class="ac"><button class="sb" data-open="${esc(s.id)}">Aç</button><button class="sb" data-copy="${esc(s.id)}">Kopyala</button><button class="sb r" data-rm="${esc(s.id)}">Sil</button></div></div>`}).join(''):'<div class="empty">Kayıtlı sevkiyat yok. Bir belgeyi doldurup Kaydet’e basın.</div>';
-  $('#custList').innerHTML=CUST.length?CUST.map(c=>`<div class="li"><b>${esc(c.company)}</b><span>${esc(c.city)} ${esc(c.country)}</span><div class="ac"><button class="sb r" data-rmc="${esc(c.id)}">Sil</button></div></div>`).join(''):'<div class="empty">Kayıtlı müşteri yok.</div>';
-  $('#prodL').innerHTML=PROD.length?PROD.map((p,i)=>`<div class="li"><b>${esc(p.desc)}</b><span>${esc(p.ref)} · ${esc(p.unit)} · ${esc(p.price)}</span><div class="ac"><button class="sb r" data-rmp="${i}">Sil</button></div></div>`).join(''):'<div class="empty">Kayıtlı ürün yok.</div>';
+  const fold=v=>String(v||'').toLocaleLowerCase('tr').replace(/ı/g,'i');
+  $('#arcN').textContent=`(${SHIPS.length})`;
+  const cq=fold($('#cusQ').value),CL=CUST.map((c,i)=>[c,i]).filter(([c])=>!cq||fold([c.company,c.city,c.country].join(' ')).includes(cq)).sort((a,b)=>String(a[0].company||'').localeCompare(String(b[0].company||''),'tr'));
+  $('#cusN').textContent=`(${CUST.length})`;
+  $('#custList').innerHTML=CL.length?CL.map(([c,i])=>`<div class="li"><b>${esc(c.company)}</b><span>${[c.city,c.country,c.email].filter(Boolean).map(esc).join(' · ')}</span><div class="ac"><button class="sb" data-usec="${i}">Forma al</button><button class="sb r" data-rmc="${esc(c.id)}">Sil</button></div></div>`).join(''):`<div class="empty">${CUST.length?'Aramaya uyan müşteri yok.':'Kayıtlı müşteri yok.'}</div>`;
+  const pq=fold($('#prdQ').value),PL=PROD.map((p,i)=>[p,i]).filter(([p])=>!pq||fold([p.ref,p.desc].join(' ')).includes(pq)).sort((a,b)=>String(a[0].ref||a[0].desc||'').localeCompare(String(b[0].ref||b[0].desc||''),'tr'));
+  $('#prdN').textContent=`(${PROD.length})`;
+  $('#prodL').innerHTML=PL.length?PL.map(([p,i])=>`<div class="li"><b>${esc(p.ref||p.desc)}</b><span>${[p.ref?p.desc:'',p.hs&&'GTİP '+p.hs,p.unit,p.price?'Fiyat '+p.price:'fiyatsız'].filter(Boolean).map(esc).join(' · ')}</span><div class="ac"><button class="sb" data-usep="${i}">Tabloya ekle</button><button class="sb r" data-rmp="${i}">Sil</button></div></div>`).join(''):`<div class="empty">${PROD.length?'Aramaya uyan ürün yok.':'Kayıtlı ürün yok.'}</div>`;
 }
 $('#bArc').onclick=()=>{arcRender();open('#ovArc')};
-$('#arcQ').oninput=arcRender;
+$('#arcQ').oninput=arcRender;$('#cusQ').oninput=arcRender;$('#prdQ').oninput=arcRender;
+$('#bCus').onclick=()=>{$('#cusQ').value='';arcRender();open('#ovCus');$('#cusQ').focus()};
+$('#bPrd').onclick=()=>{$('#prdQ').value='';arcRender();open('#ovPrd');$('#prdQ').focus()};
 let armed=null;
-$('#ovArc').addEventListener('click',async e=>{
-  const b=e.target.closest('button');if(!b)return;
+['#ovArc','#ovCus','#ovPrd'].forEach(ov=>$(ov).addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||b.hasAttribute('data-close'))return;
+  if(b.dataset.usec){$('#custPick').value=b.dataset.usec;$('#custPick').dispatchEvent(new Event('change'));close(b);return}
+  if(b.dataset.usep){const p=PROD[+b.dataset.usep];if(!p)return;const it={...newItem(),ref:p.ref||'',desc:p.desc||'',hs:p.hs||'',unit:p.unit||newItem().unit,price:p.price||''};const l=S.items[S.items.length-1];if(l&&!l.desc&&!l.ref&&!l.qty)S.items[S.items.length-1]=it;else S.items.push(it);renderLines();changed();b.textContent='Eklendi ✓';setTimeout(()=>b.textContent='Tabloya ekle',1200);return}
   const s=SHIPS.find(x=>x.id===(b.dataset.open||b.dataset.copy||b.dataset.rm));
   if(b.dataset.open&&s){if(dirty&&armed!==b){armed=b;b.textContent='Kaydedilmemiş değişiklik var — yine aç';return}openShip(s);close(b)}
   else if(b.dataset.copy&&s){openShip(s,true);close(b);applyNo()}
   else if(b.dataset.rm&&s){if(armed!==b){armed=b;b.textContent='Emin misiniz?';return}await store.del('shipments',s.id).catch(()=>{});SHIPS=SHIPS.filter(x=>x.id!==s.id);arcRender()}
   else if(b.dataset.rmc){if(armed!==b){armed=b;b.textContent='Emin misiniz?';return}await store.del('customers',b.dataset.rmc).catch(()=>{});CUST=CUST.filter(c=>c.id!==b.dataset.rmc);custPick();arcRender()}
   else if(b.dataset.rmp){const p=PROD[+b.dataset.rmp];if(armed!==b){armed=b;b.textContent='Emin misiniz?';return}if(p.id)await store.del('products',p.id).catch(()=>{});PROD.splice(+b.dataset.rmp,1);prodDL();arcRender()}
-});
+}));
 
 /* settings */
 function setForm(){renderBanks();$$('#ovSet [data-c]').forEach(el=>{el.value=get(C,el.dataset.c)??''});[['#lg1','logo'],['#lg2','logo2'],['#lg3','agentLogo']].forEach(([s,k])=>{$(s).src=C[k]||'';$(s).style.visibility=C[k]?'visible':'hidden'})}
