@@ -276,10 +276,10 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pw>.pg{transform-origin:0 0;position:absolute;left:0;top:0}
 .pg{--acc:#e30613;position:relative;width:794px;height:1123px;overflow:hidden;background:#fff;color:#1b1b1b;font:400 9.5px/1.42 LS,Arial,sans-serif;padding:40px 44px 0;text-align:left}
 .pg *{min-width:auto;box-sizing:border-box}
-.pgi{width:706px;min-height:1023px;display:flex;flex-direction:column;gap:11px}
+.pgi{width:706px;min-height:1023px;display:flex;flex-direction:column;gap:6px}
 .pg b,.pg strong{font-weight:700}
 .pg table{border-collapse:collapse;width:100%}
-.pg .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:12px;border-bottom:2px solid var(--acc)}
+.pg .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:7px;border-bottom:2px solid var(--acc)}
 .pg .br{display:flex;flex-direction:column;gap:1px;font-size:8.5px;color:#444;max-width:330px}
 .pg .br .nm{font-size:10px;font-weight:700;color:#1b1b1b;margin-top:4px}
 .pg .wm{font:400 30px/1.05 AB,Arial,sans-serif;color:var(--acc)}
@@ -294,6 +294,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pg .mt td:first-child{color:#777;font-size:8px}
 .pg .mt td:last-child{font-weight:700;font-size:10px}
 .pg .bx3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.pg .bx3 .bx{padding:4px 8px 5px;line-height:1.28}.pg .bx3 .bx .big{font-size:9.4px;line-height:1.25}.pg .bx3 .kv td{padding:1px 0}
 .pg .bx2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .pg .bx{border:1px solid #d5d5d5;border-top:2px solid #1b1b1b;padding:7px 9px 8px;white-space:pre-line}
 .pg .bx h3{margin:0 0 3px;font-size:7.5px;font-weight:700;color:#777;white-space:normal}
@@ -301,7 +302,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pg .kv td{padding:1.5px 0;vertical-align:top;font-size:8.8px}
 .pg .kv td:first-child{color:#777;width:40%;padding-right:6px}
 .pg .t th{background:#f0f0f0;font-size:7.8px;font-weight:700;color:#444;text-align:left;padding:5px 6px;border-bottom:1px solid #1b1b1b;white-space:nowrap}
-.pg .t td{padding:2px 6px;border-bottom:1px solid #e4e4e4;font-size:8.6px;line-height:1.2;vertical-align:top}
+.pg .t td{padding:1.6px 6px;border-bottom:1px solid #e4e4e4;font-size:8.6px;line-height:1.2;vertical-align:top}
 .pg .t tr.z td{background:#fafafa}
 .pg .t tr.tf td{border-top:1px solid #1b1b1b;border-bottom:0;font-weight:700;background:#fff}
 .pg .n,.pg .t th.n{text-align:right;white-space:nowrap}
@@ -315,6 +316,17 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pg .bank{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
 .pg .note{font-size:8.5px;white-space:pre-line}
 .pg .decl{font-size:7.8px;font-style:italic;color:#555}
+.pg .fwrap{margin-top:auto;display:flex;flex-direction:column;gap:4px;padding-top:2px}
+.pg .ftc{display:grid;grid-template-columns:128px minmax(0,1fr) 212px;gap:12px;align-items:start;border-top:1px solid #1b1b1b;padding-top:7px}
+.pg .ftc.pl{grid-template-columns:minmax(0,1fr) 232px 220px}
+.pg .fc h3{margin:0 0 3px;font-size:7.5px;font-weight:700;color:#777}
+.pg .fc .kv td{padding:1px 0;font-size:8.4px}.pg .fc .kv td:first-child{width:auto;white-space:nowrap;padding-right:8px}
+.pg .fb{border-left:1px solid #e4e4e4;padding-left:12px}
+.pg .ftt .tt td{padding:2px 8px}.pg .ftt .tt tr.g td{font-size:11px;padding-top:4px}
+.pg .fc .sb2{width:100%;height:42px;margin-top:4px;border:1px solid #d5d5d5;padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between}
+.pg .fc .sb2 span{font-size:7.2px;color:#777;font-weight:700}.pg .fc .sb2 b{font-size:8.3px}
+.pg .fsg .sb2{margin-top:0;height:64px}
+.pg .fwrap .decl{font-size:7.4px}
 .pg .sig{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-top:4px}
 .pg .sig>div:first-child{flex:1;max-width:430px}
 .pg .sig .sb2{flex:none;width:220px;height:64px;border:1px solid #d5d5d5;padding:6px 9px;display:flex;flex-direction:column;justify-content:space-between}
@@ -514,9 +526,10 @@ function hdr(title,sub,meta){
   return`<div class="hd">${brand()}<div class="dt">${C.logo2?`<img class="l2" src="${esc(C.logo2)}" alt="">`:''}<h1>${title}${sub?`<small>${sub}</small>`:''}</h1>${m.length?`<table class="mt">${m.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('')}</table>`:''}</div></div>`;
 }
 const sellerBody=()=>`<div class="big">${esc(C.name)}</div>${lines([C.addr1,C.addr2,C.tel&&'Tel: '+C.tel,C.email,C.taxNo])}`;
-function buyerBody(){const b=S.buyer;return`<div class="big">${esc(b.company)}</div>${lines([b.contact&&b.contact!==b.company?'Attn: '+b.contact:'',b.address,b.city,b.country,b.phone&&'Tel: '+b.phone,b.email,b.taxNo&&(b.taxLabel||'Tax no')+': '+b.taxNo,b.taxNo2&&(b.taxLabel2||'Reg. no')+': '+b.taxNo2])}`}
+function buyerBody(){const b=S.buyer;return`<div class="big">${esc(b.company)}</div>${lines([b.contact&&b.contact!==b.company?'Attn: '+b.contact:'',b.address,[b.city,b.country].filter(Boolean).join(', '),b.phone&&'Tel: '+b.phone,b.email,b.taxNo&&(b.taxLabel||'Tax no')+': '+b.taxNo,b.taxNo2&&(b.taxLabel2||'Reg. no')+': '+b.taxNo2])}`}
 const place=()=>'';
 function termsBody(){return kvT([['Incoterms',S.incoterm+(place()?' '+place():'')],['Payment',S.payment],['Country of origin',S.originCountry],['Currency',cur3()]])}
+function sigBox(){return`<div class="sb2"><span>AUTHORIZED SIGNATURE &amp; STAMP</span><b>${esc(C.signer||C.name)}</b></div>`}
 function sigSeg(left){return`<div class="sig"><div class="note">${left||''}</div><div class="sb2"><span>AUTHORIZED SIGNATURE &amp; STAMP</span><b>${esc(C.signer||C.name)}</b></div></div>`}
 const contHead=(title,no)=>`<div class="ch"><span>${esc(C.name)}</span><span><b>${title}</b> &nbsp;No ${esc(no)} · continued</span></div>`;
 const z=i=>i%2?' class="z"':'';
@@ -529,18 +542,20 @@ function invoice(kind){
   if(!ci&&S.validUntil)meta.push(['Valid until',dTR(S.validUntil)]);
   const L=mergeItems(T.items.filter(i=>i.desc||i.q||i.ref));
   const hasRef=L.some(i=>i.ref);
-  const head=`<tr><th class="c" style="width:26px">NO</th>${hasRef?'<th style="width:140px">ITEM / PRODUCT</th>':''}<th>DESCRIPTION OF GOODS</th>${ci?'<th class="c">HS / TARIFF<br>CODE</th><th class="c">ORIGIN</th>':''}<th class="n">QTY</th><th class="c">UNIT</th><th class="n">UNIT PRICE<br>(${c})</th><th class="n">AMOUNT<br>(${c})</th></tr>`;
-  const rows=L.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td>${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${ci?`<td class="c">${esc(i.hs||S.hs)}</td><td class="c">${esc(S.originCountry)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td><td class="n">${fmt(i.p,2,4)}</td><td class="n">${fmt(i.v)}</td></tr>`);
-  const span=(hasRef?3:2)+(ci?2:0);
+  const head=`<tr><th class="c" style="width:26px">NO</th>${hasRef?`<th style="width:${ci?118:140}px">ITEM / PRODUCT</th>`:''}<th>DESCRIPTION OF GOODS</th>${ci?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th><th class="n">UNIT PRICE<br>(${c})</th><th class="n">AMOUNT<br>(${c})</th></tr>`;
+  const rows=L.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td>${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${ci?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td><td class="n">${fmt(i.p,2,4)}</td><td class="n">${fmt(i.v)}</td></tr>`);
+  const span=(hasRef?3:2)+(ci?1:0);
   const foot=`<tr class="tf"><td colspan="${span}">TOTAL</td><td></td><td></td><td></td><td class="n">${fmt(T.sub)}</td></tr>`;
   const grand=ci?T.grand:T.sub;
   const ex=ci?[['Subtotal',T.sub],['Discount',-T.dis]].filter((r,i)=>i===0?T.dis:r[1]):[];
-  const sum=`<div class="sum"><div>${kvT([['Gross weight',kg(T.pk.gross)],['Net weight',kg(T.pk.net)],['Volume',fmt(T.pk.m3,2)+' m³'],['Packages',T.pk.qty?fmt(T.pk.qty,0)+' '+T.pkName:'']])}<div class="wd">Say: ${esc(CNAME[c]||c)} ${words(grand)} only.</div></div>
-<table class="tt">${ex.map(([a,v])=>`<tr><td>${a}</td><td>${v<0?'− ':''}${esc(money(Math.abs(v)))}</td></tr>`).join('')}<tr class="g"><td>TOTAL ${ci?'AMOUNT':'VALUE'}</td><td>${esc(money(grand))}</td></tr></table></div>`;
   const B=bankFor();
-  const bank=(B.name||B.iban)?`<div class="bx"><h3>BANK DETAILS</h3><div class="bank">${kvT([['Bank',B.name],['Branch',B.branch],['Beneficiary',`${esc(B.beneficiary)}${B.benAddr?`<br><span class="dim">${esc(B.benAddr)}</span>`:''}`,1]])}${kvT([['SWIFT',`<b>${esc(B.swift)}</b>`,1],['IBAN',`<b>${esc(B.iban)}</b>`,1],['Payment',S.payment]])}</div></div>`:'';
-  const decl=`${S.notes?`<div class="note" style="margin-bottom:6px">${esc(S.notes)}</div>`:''}${!ci&&S.validUntil?`<div class="note" style="margin-bottom:6px">This proforma invoice is valid until ${esc(dTR(S.validUntil))}.</div>`:''}<div class="decl">${esc([S.origin,S.declaration].filter(Boolean).join('. ').replace(/\.\./g,'.'))}</div>`;
-  return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',meta)},{h:`<div class="bx3">${box('EXPORTER / SELLER',sellerBody())}${box('BUYER / CONSIGNEE',buyerBody())}${box('TERMS OF DELIVERY',termsBody())}</div>`},{t:{open:`<table class="t"><thead>${head}</thead><tbody>`,close:'</tbody></table>',rows,foot}},{h:sum},bank?{h:bank}:null,{h:sigSeg(decl)}].filter(Boolean)};
+  const wts=`<div class="fc"><h3>SHIPMENT</h3>${kvT([['Gross weight',kg(T.pk.gross)],['Net weight',kg(T.pk.net)],['Volume',fmt(T.pk.m3,2)+' m³'],['Packages',T.pk.qty?fmt(T.pk.qty,0)+' '+T.pkName:'']])}</div>`;
+  const bank=(B.name||B.iban)?`<div class="fc fb"><h3>BANK DETAILS</h3>${kvT([['Bank',[B.name,B.branch].filter(Boolean).join(' · ')],['Beneficiary',B.beneficiary],['SWIFT',`<b>${esc(B.swift)}</b>`,1],['IBAN',`<b>${esc(B.iban)}</b>`,1]])}</div>`:'<div></div>';
+  const tots=`<div class="fc ftt"><table class="tt">${ex.map(([a,v])=>`<tr><td>${a}</td><td>${v<0?'− ':''}${esc(money(Math.abs(v)))}</td></tr>`).join('')}<tr class="g"><td>TOTAL ${ci?'AMOUNT':'VALUE'}</td><td>${esc(money(grand))}</td></tr></table>${sigBox()}</div>`;
+  const notes=[S.notes,!ci&&S.validUntil?`This proforma invoice is valid until ${dTR(S.validUntil)}.`:''].filter(Boolean);
+  const decl=[S.origin,S.declaration].filter(Boolean).join('. ').replace(/\.\./g,'.');
+  const fwrap=`<div class="fwrap">${notes.length?`<div class="note">${esc(notes.join('\n'))}</div>`:''}<div class="ftc">${wts}${bank}${tots}</div>${decl?`<div class="decl">${esc(decl)}</div>`:''}</div>`;
+  return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',meta)},{h:`<div class="bx3">${box('EXPORTER / SELLER',sellerBody())}${box('BUYER / CONSIGNEE',buyerBody())}${box('TERMS OF DELIVERY',termsBody())}</div>`},{t:{open:`<table class="t"><thead>${head}</thead><tbody>`,close:'</tbody></table>',rows,foot}},{h:fwrap}]};
 }
 
 function packRows(){
@@ -570,8 +585,8 @@ function packing(){
     rows:gl.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td>${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${hasHs?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td></tr>`),
     foot:''};
   const ship=kvT([['Goods',allGoods().map(g=>g.en||g.tr).filter(Boolean).join(', ')],['HS / Tariff code',[...new Set(allGoods().map(g=>g.hs).filter(Boolean))].join(', ')],['Incoterms',S.incoterm+(place()?' '+place():'')],['Country of origin',S.originCountry]]);
-  const sum=`<div class="sum"><div class="note">${S.notes?esc(S.notes):''}</div><table class="tt"><tr><td>Total packages</td><td>${fmt(T.pk.qty,0)} ${esc(T.pkName)}</td></tr><tr><td>Total net weight</td><td>${kg(T.pk.net)}</td></tr><tr><td>Total volume</td><td>${fmt(T.pk.m3,2)} m³</td></tr><tr class="g"><td>TOTAL GROSS WEIGHT</td><td>${kg(T.pk.gross)}</td></tr></table></div>`;
-  return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',[['Invoice no',no],['Date',dTR(S.date)]])},{h:`<div class="bx3">${box('SHIPPER',sellerBody())}${box('CONSIGNEE',buyerBody())}${box('SHIPMENT',ship)}</div>`},{t:pt},{t:it},{h:sum},{h:sigSeg('')}]};
+  const sum=`<div class="fwrap"><div class="ftc pl"><div class="fc"><div class="note">${S.notes?esc(S.notes):''}</div></div><div class="fc ftt"><table class="tt"><tr><td>Total packages</td><td>${fmt(T.pk.qty,0)} ${esc(T.pkName)}</td></tr><tr><td>Total net weight</td><td>${kg(T.pk.net)}</td></tr><tr><td>Total volume</td><td>${fmt(T.pk.m3,2)} m³</td></tr><tr class="g"><td>TOTAL GROSS WEIGHT</td><td>${kg(T.pk.gross)}</td></tr></table></div><div class="fc fsg">${sigBox()}</div></div></div>`;
+  return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',[['Invoice no',no],['Date',dTR(S.date)]])},{h:`<div class="bx3">${box('SHIPPER',sellerBody())}${box('CONSIGNEE',buyerBody())}${box('SHIPMENT',ship)}</div>`},{t:pt},{t:it},{h:sum}]};
 }
 
 function bl(){
