@@ -305,6 +305,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pg .t td{padding:1.6px 6px;border-bottom:1px solid #e4e4e4;font-size:8.6px;line-height:1.2;vertical-align:top}
 .pg .t tr.z td{background:#fafafa}
 .pg .t tr.tf td{border-top:1px solid #1b1b1b;border-bottom:0;font-weight:700;background:#fff}
+.pg .t .rf{white-space:nowrap;width:1%}
 .pg .n,.pg .t th.n{text-align:right;white-space:nowrap}
 .pg .c,.pg .t th.c{text-align:center}
 .pg .dim{color:#777}
@@ -542,8 +543,8 @@ function invoice(kind){
   if(!ci&&S.validUntil)meta.push(['Valid until',dTR(S.validUntil)]);
   const L=mergeItems(T.items.filter(i=>i.desc||i.q||i.ref));
   const hasRef=L.some(i=>i.ref);
-  const head=`<tr><th class="c" style="width:26px">NO</th>${hasRef?`<th style="width:${ci?118:140}px">ITEM / PRODUCT</th>`:''}<th>DESCRIPTION OF GOODS</th>${ci?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th><th class="n">UNIT PRICE<br>(${c})</th><th class="n">AMOUNT<br>(${c})</th></tr>`;
-  const rows=L.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td>${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${ci?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td><td class="n">${fmt(i.p,2,4)}</td><td class="n">${fmt(i.v)}</td></tr>`);
+  const head=`<tr><th class="c" style="width:26px">NO</th>${hasRef?'<th class="rf">ITEM / PRODUCT</th>':''}<th>DESCRIPTION OF GOODS</th>${ci?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th><th class="n">UNIT PRICE<br>(${c})</th><th class="n">AMOUNT<br>(${c})</th></tr>`;
+  const rows=L.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td class="rf">${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${ci?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td><td class="n">${fmt(i.p,2,4)}</td><td class="n">${fmt(i.v)}</td></tr>`);
   const span=(hasRef?3:2)+(ci?1:0);
   const foot=`<tr class="tf"><td colspan="${span}">TOTAL</td><td></td><td></td><td></td><td class="n">${fmt(T.sub)}</td></tr>`;
   const grand=ci?T.grand:T.sub;
@@ -581,8 +582,8 @@ function packing(){
       foot:P.length>1?`<tr class="tf"><td>TOTAL</td><td class="n">${fmt(T.pk.qty,0)}</td><td></td><td class="n">${fmt(T.pk.net,2)}</td><td class="n">${fmt(T.pk.gross,2)}</td><td class="n">${fmt(T.pk.m3,2)}</td></tr>`:''};
   }
   const gl=mergeItems(T.items.filter(i=>i.desc||i.ref)),hasHs=gl.some(i=>i.hs||S.hs),hasRef=gl.some(i=>i.ref);
-  const it={open:`<table class="t"><thead><tr><th class="c" style="width:26px">NO</th>${hasRef?'<th style="width:140px">ITEM / PRODUCT</th>':''}<th>CONTENTS / ITEM DESCRIPTION</th>${hasHs?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th></tr></thead><tbody>`,close:'</tbody></table>',
-    rows:gl.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td>${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${hasHs?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td></tr>`),
+  const it={open:`<table class="t"><thead><tr><th class="c" style="width:26px">NO</th>${hasRef?'<th class="rf">ITEM / PRODUCT</th>':''}<th>CONTENTS / ITEM DESCRIPTION</th>${hasHs?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th></tr></thead><tbody>`,close:'</tbody></table>',
+    rows:gl.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td class="rf">${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${hasHs?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td></tr>`),
     foot:''};
   const ship=kvT([['Goods',allGoods().map(g=>g.en||g.tr).filter(Boolean).join(', ')],['HS / Tariff code',[...new Set(allGoods().map(g=>g.hs).filter(Boolean))].join(', ')],['Incoterms',S.incoterm+(place()?' '+place():'')],['Country of origin',S.originCountry]]);
   const sum=`<div class="fwrap"><div class="ftc pl"><div class="fc"><div class="note">${S.notes?esc(S.notes):''}</div></div><div class="fc ftt"><table class="tt"><tr><td>Total packages</td><td>${fmt(T.pk.qty,0)} ${esc(T.pkName)}</td></tr><tr><td>Total net weight</td><td>${kg(T.pk.net)}</td></tr><tr><td>Total volume</td><td>${fmt(T.pk.m3,2)} m³</td></tr><tr class="g"><td>TOTAL GROSS WEIGHT</td><td>${kg(T.pk.gross)}</td></tr></table></div><div class="fc fsg">${sigBox()}</div></div></div>`;
