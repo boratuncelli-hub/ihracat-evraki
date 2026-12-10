@@ -342,6 +342,9 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .dlg .hd{display:flex;align-items:center;gap:10px}.dlg .hd h2{margin-right:auto}
 .dlg h3{grid-column:1/-1;margin:8px 0 0;font-size:15px}
 .lst{display:grid;gap:6px}
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}.nadd{min-height:42px;font-weight:600;background:light-dark(#e8f4ea,#16241a);border-color:light-dark(#9cc7a4,#3d6b47);color:light-dark(#1f6b32,#8fd19e)}
+.dlg form.nf{border:1px solid light-dark(#9cc7a4,#3d6b47);background:light-dark(#f3faf4,#121c15);border-radius:12px;padding:14px}.nf h3{margin:0;color:var(--ink);font-size:15px}
+.nact{display:flex!important;justify-content:flex-end;align-items:center;gap:8px}.nact .nmsg{margin-right:auto;color:var(--red);font-size:13px}.nok{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
 .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;align-items:center}
 .li b{font-size:15px}.li span{color:var(--mut);font-size:13px}
 .li .ac{grid-row:1/3;grid-column:2;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
@@ -380,12 +383,14 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 </div></div>
 <div class="ov" id="ovCus"><div class="dlg">
   <div class="hd"><h2>Müşteriler <small id="cusN"></small></h2><button class="sb" data-close>Kapat</button></div>
-  <label class="f">Ara (firma, şehir, ülke)<input id="cusQ" type="search"></label>
+  <div class="nrow"><label class="f">Ara (firma, şehir, ülke)<input id="cusQ" type="search"></label><button class="sb nadd" type="button" data-nopen="cus">+ Yeni müşteri</button></div>
+  <form class="nf bd" id="nfCus" hidden autocomplete="off"><h3 class="f w">Yeni müşteri</h3><label class="f w">Firma adı *<input data-n="company"></label><label class="f">Yetkili kişi<input data-n="contact"></label><label class="f">Telefon<input data-n="phone"></label><label class="f w">Adres<input data-n="address"></label><label class="f">Şehir, eyalet, posta kodu<input data-n="city"></label><label class="f">Ülke<input data-n="country"></label><label class="f">E-posta<input data-n="email"></label><div class="f" style="grid-template-columns:5.5em minmax(0,1fr);column-gap:6px"><span style="grid-column:1/-1">Vergi no etiketi ve numara</span><input data-n="taxLabel" placeholder="VAT"><input data-n="taxNo"></div><label class="f w">Notify party (konşimento)<input data-n="notify" placeholder="SAME AS CONSIGNEE"></label><div class="f w nact"><span class="nmsg"></span><button class="sb" type="button" data-ncancel>Vazgeç</button><button class="sb nok" type="submit">Müşteriyi kaydet</button></div></form>
   <div class="lst" id="custList"></div>
 </div></div>
 <div class="ov" id="ovPrd"><div class="dlg">
   <div class="hd"><h2>Ürünler <small id="prdN"></small></h2><button class="sb" data-close>Kapat</button></div>
-  <label class="f">Ara (ürün adı, açıklama)<input id="prdQ" type="search"></label>
+  <div class="nrow"><label class="f">Ara (ürün adı, açıklama)<input id="prdQ" type="search"></label><button class="sb nadd" type="button" data-nopen="prd">+ Yeni ürün</button></div>
+  <form class="nf bd" id="nfPrd" hidden autocomplete="off"><h3 class="f w">Yeni ürün</h3><label class="f">Ürün adı *<input data-n="ref" placeholder="ALİZE PUFFY"></label><label class="f w">Açıklama *<input data-n="desc" placeholder="%100 Micro Polyester Handknitting Yarn (5x100g)"></label><label class="f">GTİP<input data-n="hs"></label><label class="f">Birim<select data-n="unit"></select></label><label class="f">Birim fiyat (isteğe bağlı)<input data-n="price"></label><div class="f w nact"><span class="nmsg"></span><button class="sb" type="button" data-ncancel>Vazgeç</button><button class="sb nok" type="submit">Ürünü kaydet</button></div></form>
   <div class="lst" id="prodL"></div>
 </div></div>
 
@@ -802,8 +807,19 @@ function arcRender(){
 }
 $('#bArc').onclick=()=>{arcRender();open('#ovArc')};
 $('#arcQ').oninput=arcRender;$('#cusQ').oninput=arcRender;$('#prdQ').oninput=arcRender;
-$('#bCus').onclick=()=>{$('#cusQ').value='';arcRender();open('#ovCus');$('#cusQ').focus()};
-$('#bPrd').onclick=()=>{$('#prdQ').value='';arcRender();open('#ovPrd');$('#prdQ').focus()};
+function nfOpen(k){const f=$(k==='cus'?'#nfCus':'#nfPrd');f.reset();const u=f.querySelector('[data-n=unit]');if(u)u.innerHTML=opt(UNITS,'PCS');f.querySelector('.nmsg').textContent='';f.hidden=false;f.querySelector('input').focus()}
+$$('[data-nopen]').forEach(b=>b.onclick=()=>nfOpen(b.dataset.nopen));
+$$('[data-ncancel]').forEach(b=>b.onclick=()=>{b.closest('form').hidden=true});
+const nfVal=f=>{const o={};f.querySelectorAll('[data-n]').forEach(e=>o[e.dataset.n]=e.value.trim());return o};
+$('#nfCus').onsubmit=async e=>{e.preventDefault();const f=e.target,v=nfVal(f),m=f.querySelector('.nmsg');if(!v.company){m.textContent='Firma adı gerekli';return}
+  const id=v.company.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||uid();if(CUST.some(c=>c.id===id)&&!f.dataset.ow){f.dataset.ow=1;m.textContent='Bu adla bir müşteri var. Üzerine yazmak için tekrar basın.';return}delete f.dataset.ow;
+  const {notify,...b}=v,c={...blankS().buyer,...b,notify:notify||'SAME AS CONSIGNEE'};try{await store.put('customers',id,c);CUST=CUST.filter(x=>x.id!==id).concat({...c,id});custPick();f.hidden=true;$('#cusQ').value='';arcRender()}catch{m.textContent='Kaydedilemedi'}};
+$('#nfPrd').onsubmit=async e=>{e.preventDefault();const f=e.target,v=nfVal(f),m=f.querySelector('.nmsg');if(!v.ref||!v.desc){m.textContent='Ürün adı ve açıklama gerekli';return}
+  let h=0;for(const ch of nrm(v.ref)+'|'+nrm(v.desc))h=(h*31+ch.charCodeAt(0))>>>0;const id='p'+h.toString(16);
+  if(PROD.some(x=>nrm(x.ref)===nrm(v.ref)&&nrm(x.desc)===nrm(v.desc))&&!f.dataset.ow){f.dataset.ow=1;m.textContent='Bu ürün katalogda var. Üzerine yazmak için tekrar basın.';return}delete f.dataset.ow;
+  const pr={...v,id};try{await store.put('products',id,pr);PROD=PROD.filter(x=>x.id!==id&&!(nrm(x.ref)===nrm(v.ref)&&nrm(x.desc)===nrm(v.desc))).concat(pr);prodDL();catMark();f.hidden=true;$('#prdQ').value='';arcRender()}catch{m.textContent='Kaydedilemedi'}};
+$('#bCus').onclick=()=>{$('#cusQ').value='';$('#nfCus').hidden=true;arcRender();open('#ovCus');$('#cusQ').focus()};
+$('#bPrd').onclick=()=>{$('#prdQ').value='';$('#nfPrd').hidden=true;arcRender();open('#ovPrd');$('#prdQ').focus()};
 let armed=null;
 ['#ovArc','#ovCus','#ovPrd'].forEach(ov=>$(ov).addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||b.hasAttribute('data-close'))return;
