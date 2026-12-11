@@ -368,6 +368,10 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 #bSave{transition:background .2s,transform .1s;min-width:7.2em}#bSave:active{transform:scale(.95)}
 #bSave.busy{opacity:.75;cursor:progress}#bSave.ok{background:#1f8a4c!important;border-color:#1f8a4c!important;color:#fff!important;animation:svp .5s ease}#bSave.err{background:#b42318!important;border-color:#b42318!important;color:#fff!important}
 @keyframes svp{0%{box-shadow:0 0 0 0 rgba(31,138,76,.7)}100%{box-shadow:0 0 0 12px rgba(31,138,76,0)}}
+.grid td.lv.frac{cursor:pointer}.grid td.lv.frac::after{content:' 💡';font-size:11px}
+.sgb{position:absolute;z-index:30;background:light-dark(#fffbe6,#2a2410);border:1px solid light-dark(#e3c46b,#6b5520);border-radius:10px;box-shadow:0 8px 24px #0003;padding:10px 12px;font-size:13px;width:300px;color:var(--ink)}
+.sgb::before{content:'';position:absolute;top:-7px;right:40px;width:12px;height:12px;background:inherit;border-left:1px solid light-dark(#e3c46b,#6b5520);border-top:1px solid light-dark(#e3c46b,#6b5520);transform:rotate(45deg)}
+.sgb b{display:block;margin-bottom:6px}.sgb .so{display:flex;width:100%;justify-content:space-between;gap:8px;margin-top:5px;font:inherit;padding:7px 10px;border-radius:7px;border:1px solid light-dark(#d9c27a,#6b5520);background:light-dark(#fff,#1c1a10);color:inherit;cursor:pointer}.sgb .so:hover{background:light-dark(#fff1bf,#3a3214)}.sgb .so span{color:var(--mut)}.sgb .sx{margin-top:6px;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
 .grid td.lv.frac{background:light-dark(#f8c9c5,#5a1d18)!important;color:light-dark(#8a1c12,#ffd0cb)}
 .qbtn{font-weight:600;background:light-dark(#fff4d6,#2a2210);border-color:light-dark(#e3c46b,#6b5520);color:light-dark(#7a5a00,#f0cf72)}
 .dlg.qd{width:min(860px,100%)}.qd textarea{font:inherit;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
@@ -928,6 +932,19 @@ $('#bXls').onclick=async()=>{const L=S.items.filter(i=>i.desc||i.ref||num(i.qty)
     [{v:'',s:7},{v:'TOTAL',s:7},{v:'',s:7},{v:'',s:7},{f:`SUM(E${first}:E${last})`,v:L.reduce((a,i)=>a+num(i.qty),0),s:8},{v:'',s:7},{v:'',s:7},{f:`SUM(H${first}:H${last})`,v:Math.round(L.reduce((a,i)=>a+num(i.qty)*num(i.price),0)*100)/100,s:3}]];
   const blob=xlsxBlob(rows,[5,28,52,13,9,8,14,15],[]);const name=`${(no||'urunler').replace(/[^\w.-]+/g,'_')}_Urunler.xlsx`;
   try{await dl.save({filename:name,data:blob});const b=$('#bXls');b.textContent='İndirildi ✓';setTimeout(()=>b.textContent='Excel indir',1500)}catch{alert('Excel dosyası indirilemedi.')}};
+/* ---------- Küsuratlı tutar için birim fiyat önerisi ---------- */
+function priceSugs(q,p){if(!(q>0)||!(p>0))return[];const k0=Math.round(p*10000),ok=k=>{const x=q*k/100;return Math.abs(x-Math.round(x))<1e-7};let lo=null,hi=null;
+  for(let d=0;d<=20000&&(lo==null||hi==null);d++){if(lo==null&&k0-d>0&&ok(k0-d))lo=k0-d;if(hi==null&&ok(k0+d))hi=k0+d}
+  return [...new Set([lo,hi].filter(v=>v!=null))].map(k=>k/10000)}
+const pStr=p=>String(+p.toFixed(4)).replace('.',',');
+function sgClose(){const b=document.querySelector('.sgb');if(b)b.remove()}
+document.addEventListener('click',e=>{const td=e.target.closest&&e.target.closest('td.lv.frac');const inB=e.target.closest&&e.target.closest('.sgb');
+  if(inB){const o=e.target.closest('[data-sgp]');if(o){const n=+inB.dataset.n,it=S.items[n];if(it){it.price=pStr(+o.dataset.sgp);const inp=document.querySelector(`#items tr[data-i="${n}"] [data-f="price"]`);if(inp)inp.value=it.price;changed()}sgClose()}else if(e.target.closest('[data-sgx]'))sgClose();return}
+  sgClose();if(!td)return;const n=+td.dataset.lv,it=S.items[n];if(!it)return;const q=num(it.qty),p=num(it.price),sg=priceSugs(q,p);
+  const b=document.createElement('div');b.className='sgb';b.dataset.n=n;
+  b.innerHTML=`<b>Tutarın sonu 00 olsun diye önerilen birim fiyat</b><div style="font-size:12px;color:var(--mut)">Şu an: ${esc(pStr(p))} × ${esc(fmt(q,0,3))} = ${esc(fmt(q*p,4))}</div>${sg.length?sg.map(x=>`<button class="so" type="button" data-sgp="${x}">${esc(pStr(x))}<span>→ ${esc(sym()+' '+fmt(q*x,4))} (${x<p?'−':'+'}${esc(fmt(Math.abs(x-p),4))})</span></button>`).join(''):'<div>Uygun öneri bulunamadı.</div>'}<div class="sx"><span>Seçince birim fiyat değişir</span><button class="sb" type="button" data-sgx>Kapat</button></div>`;
+  document.body.appendChild(b);const r=td.getBoundingClientRect();b.style.top=(r.bottom+window.scrollY+8)+'px';b.style.left=Math.max(8,r.right+window.scrollX-300+30)+'px'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')sgClose()});
 $('#bCus').onclick=()=>{$('#cusQ').value='';$('#nfCus').hidden=true;arcRender();open('#ovCus');$('#cusQ').focus()};
 $('#bPrd').onclick=()=>{$('#prdQ').value='';$('#nfPrd').hidden=true;arcRender();open('#ovPrd');$('#prdQ').focus()};
 let armed=null;
