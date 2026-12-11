@@ -256,6 +256,10 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .acts .sb.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .msg{font-size:13px;color:var(--mut)}
 #off{position:fixed;left:-20000px;top:0;width:794px}
+.prb{font-weight:700}#prt{display:none}
+@media print{@page{size:A4;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}
+  body.printing>*:not(#prt){display:none!important}body.printing #prt{display:block!important}
+  #prt .pg{transform:none!important;margin:0;height:296.5mm!important;width:210mm!important;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}#prt .pg:last-child{page-break-after:auto;break-after:auto}}
 </style>
 <section class="pvcol" id="pvcol" role="dialog" aria-label="Belge önizleme">
   <div class="pvbar"><b>Belgeler</b><button class="sb" id="pvClose" type="button">Kapat (Esc)</button></div>
@@ -263,6 +267,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
     <button data-d="pi" class="on">Proforma</button><button data-d="ci">Commercial Invoice</button><button data-d="pl">Packing List</button><button data-d="bl">Konşimento</button>
   </div>
   <div class="acts">
+    <button class="sb prb" id="bPrint" type="button">🖨 Yazdır</button>
     <button class="sb p" id="bPdf">Bu belgeyi PDF indir</button>
     <button class="sb" id="bPdfAll">Dördünü tek PDF</button>
     <span class="msg" id="pdfMsg"></span>
@@ -945,6 +950,10 @@ document.addEventListener('click',e=>{const td=e.target.closest&&e.target.closes
   b.innerHTML=`<b>Tutarın sonu 00 olsun diye önerilen birim fiyat</b><div style="font-size:12px;color:var(--mut)">Şu an: ${esc(pStr(p))} × ${esc(fmt(q,0,3))} = ${esc(fmt(q*p,4))}</div>${sg.length?sg.map(x=>`<button class="so" type="button" data-sgp="${x}">${esc(pStr(x))}<span>→ ${esc(sym()+' '+fmt(q*x,4))} (${x<p?'−':'+'}${esc(fmt(Math.abs(x-p),4))})</span></button>`).join(''):'<div>Uygun öneri bulunamadı.</div>'}<div class="sx"><span>Seçince birim fiyat değişir</span><button class="sb" type="button" data-sgx>Kapat</button></div>`;
   document.body.appendChild(b);const r=td.getBoundingClientRect();b.style.top=(r.bottom+window.scrollY+8)+'px';b.style.left=Math.max(8,r.right+window.scrollX-300+30)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sgClose()});
+$('#bPrint').onclick=()=>{const pages=[...$('#pv').querySelectorAll('.pg')];if(!pages.length)return;let box=$('#prt');if(!box){box=document.createElement('div');box.id='prt';document.body.appendChild(box)}
+  box.innerHTML='';pages.forEach(pg=>{const c=pg.cloneNode(true);c.style.transform='';box.appendChild(c)});document.body.classList.add('printing');
+  const done=()=>{document.body.classList.remove('printing');box.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
+  setTimeout(()=>{try{window.print()}catch{$('#pdfMsg').textContent='Bu görünümde yazdırma kullanılamıyor, PDF indirip yazdırın.'}setTimeout(()=>{if(document.body.classList.contains('printing')&&!matchMedia('print').matches)done()},1500)},50)};
 $('#bCus').onclick=()=>{$('#cusQ').value='';$('#nfCus').hidden=true;arcRender();open('#ovCus');$('#cusQ').focus()};
 $('#bPrd').onclick=()=>{$('#prdQ').value='';$('#nfPrd').hidden=true;arcRender();open('#ovPrd');$('#prdQ').focus()};
 let armed=null;
