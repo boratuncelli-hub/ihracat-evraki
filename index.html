@@ -41,6 +41,13 @@ button{cursor:pointer}
 .btn:hover{background:#ffffff14}
 .btn.p{background:var(--red);border-color:var(--red)}
 .st{font-size:12.5px;color:#aab0ba;white-space:nowrap}
+@media(min-width:760px){.top{flex-wrap:nowrap;gap:10px;padding:7px 16px}
+  .brand{font-size:16px;gap:8px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden}.brand small{font-size:12px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top>.st{flex:0 0 auto;margin-left:auto}
+  .tb{flex-wrap:nowrap;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.tb::-webkit-scrollbar{display:none}
+  .tb .btn{min-height:34px;padding:0 10px;font-size:13px;flex:0 0 auto}}
+@media(min-width:760px) and (max-width:1180px){.brand small,.top>.st{display:none}}
+@media(min-width:760px) and (max-width:940px){.brand{font-size:0;gap:0}.tb{gap:4px}.tb .btn{padding:0 8px;font-size:12.5px}#bSave{min-width:6.4em}}
 .st.dirty{color:#ffb4b4}
 </style>
 <header class="top">
