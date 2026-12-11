@@ -368,6 +368,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 #bSave{transition:background .2s,transform .1s;min-width:7.2em}#bSave:active{transform:scale(.95)}
 #bSave.busy{opacity:.75;cursor:progress}#bSave.ok{background:#1f8a4c!important;border-color:#1f8a4c!important;color:#fff!important;animation:svp .5s ease}#bSave.err{background:#b42318!important;border-color:#b42318!important;color:#fff!important}
 @keyframes svp{0%{box-shadow:0 0 0 0 rgba(31,138,76,.7)}100%{box-shadow:0 0 0 12px rgba(31,138,76,0)}}
+.grid td.lv.frac{background:light-dark(#f8c9c5,#5a1d18)!important;color:light-dark(#8a1c12,#ffd0cb)}
 .qbtn{font-weight:600;background:light-dark(#fff4d6,#2a2210);border-color:light-dark(#e3c46b,#6b5520);color:light-dark(#7a5a00,#f0cf72)}
 .dlg.qd{width:min(860px,100%)}.qd textarea{font:inherit;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .qt{width:100%;border-collapse:collapse;font-size:14px}.qt th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px}.qt td{padding:5px 6px;border-top:1px solid var(--line)}
@@ -736,7 +737,7 @@ function inCat(i){return PROD.some(p=>nrm(p.desc)===nrm(i.desc)&&nrm(p.ref)===nr
 function catMark(){S.items.forEach((i,n)=>{const b=document.querySelector(`[data-cadd="${n}"]`);if(b)b.hidden=!(i.desc||'').trim()||inCat(i)})}
 function sums(){catMark();
   const T=tot();{const a=T.items.filter(i=>i.desc||i.q||i.ref),m=S.mergeOn?mergeItems(a).length:a.length;$('#mrgInfo').textContent=S.mergeOn?`${a.length} satır → ${m} kalem`:''}
-  T.items.forEach((i,n)=>{const e=document.querySelector(`[data-lv="${n}"]`);if(e)e.textContent=sym()+' '+fmt(i.v,4)});
+  T.items.forEach((i,n)=>{const e=document.querySelector(`[data-lv="${n}"]`);if(e){e.textContent=sym()+' '+fmt(i.v,4);const fr=Math.round(Math.abs(i.v)*10000)%100!==0;e.classList.toggle('frac',fr);e.title=fr?'Tutar 2 haneye tam bölünmüyor (son iki hane 00 değil)':''}});
   $('#itTotal').textContent=money(T.sub);$('#itCount').textContent=`(${S.items.length} satır)`;
   $('#pkTotal').textContent=`${fmt(T.pk.qty,0)} kap · ${fmt(T.pk.net)} / ${fmt(T.pk.gross)} kg · ${fmt(T.pk.m3)} m³`;
 }
