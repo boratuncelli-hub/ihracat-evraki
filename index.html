@@ -180,8 +180,6 @@ button{cursor:pointer}
 <details class="card doc" open><summary>Belge bilgileri</summary><div class="bd">
   <label class="f">Proforma no<input data-k="invNo"><span class="nowarn" id="noWarn" hidden></span></label>
   <label class="f">Tarih<input data-k="date" type="date"></label>
-  <label class="f">Commercial invoice no<input data-k="ciNo" placeholder="Boşsa proforma no"></label>
-  <label class="f">Proforma geçerlilik<input data-k="validUntil" type="date"></label>
   <label class="f">Para birimi<select data-k="currency"><option>AUD</option><option>USD</option><option>EUR</option><option>GBP</option><option>TRY</option><option>CAD</option><option>CHF</option></select></label>
   <label class="f">Teslim şekli (Incoterm)<select data-k="incoterm"><option>EXW</option><option>FCA</option><option>FAS</option><option>FOB</option><option>CFR</option><option>CIF</option><option>CPT</option><option>CIP</option><option>DAP</option><option>DPU</option><option>DDP</option></select></label>
   <label class="f w">Banka hesabı (faturada yazılacak)<select data-k="bankSel" id="bankSel"></select></label>
@@ -587,10 +585,8 @@ const z=i=>i%2?' class="z"':'';
 
 function invoice(kind){
   const T=tot(), ci=kind==='ci', c=cur3();
-  const no=ci?(S.ciNo||S.invNo):S.invNo, title=ci?'COMMERCIAL INVOICE':'PROFORMA INVOICE';
+  const no=S.invNo, title=ci?'COMMERCIAL INVOICE':'PROFORMA INVOICE';
   const meta=[['Invoice no',no],['Date',dTR(S.date)]];
-  if(ci&&S.ciNo&&S.ciNo!==S.invNo)meta.push(['Proforma ref.',S.invNo]);
-  if(!ci&&S.validUntil)meta.push(['Valid until',dTR(S.validUntil)]);
   const L=mergeItems(T.items.filter(i=>i.desc||i.q||i.ref));
   const hasRef=L.some(i=>i.ref);
   const shs=!!HSON[ci?'ci':'pi'];
@@ -605,7 +601,7 @@ function invoice(kind){
   const bank=(B.name||B.iban)?`<div class="fc fb"><h3>BANK DETAILS</h3>${kvT([['Bank',[B.name,B.branch].filter(Boolean).join(' · ')],['Beneficiary',B.beneficiary],['SWIFT',`<b>${esc(B.swift)}</b>`,1],['IBAN',`<b>${esc(B.iban)}</b>`,1]])}</div>`:'<div></div>';
   const totT=`<div class="ftop"><table class="tt">${ex.map(([a,v])=>`<tr><td>${a}</td><td>${v<0?'− ':''}${esc(money(Math.abs(v)))}</td></tr>`).join('')}<tr class="g"><td>TOTAL ${ci?'AMOUNT':'VALUE'}</td><td>${esc(money(grand))}</td></tr></table></div>`;
   const tots=`<div class="fc ftt fsig">${sigBox(ci?'ci':'pi')}</div>`;
-  const notes=[S.notes,!ci&&S.validUntil?`This proforma invoice is valid until ${dTR(S.validUntil)}.`:''].filter(Boolean);
+  const notes=[S.notes].filter(Boolean);
   const decl=[S.origin,S.declaration].filter(Boolean).join('. ').replace(/\.\./g,'.');
   const fwrap=`<div class="fwrap">${notes.length?`<div class="note">${esc(notes.join('\n'))}</div>`:''}${totT}<div class="ftc">${wts}${bank}${tots}${decl?`<div class="decl dsp">${esc(decl)}</div>`:''}</div></div>`;
   return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',meta)},{h:`<div class="bx3">${box('EXPORTER / SELLER',sellerBody())}${box('BUYER / CONSIGNEE',buyerBody())}${box('TERMS OF DELIVERY',termsBody())}</div>`},{t:{open:`<table class="t"><thead>${head}</thead><tbody>`,close:'</tbody></table>',rows,foot}},{h:fwrap}]};
@@ -620,7 +616,7 @@ function packRows(){
   return out;
 }
 function packing(){
-  const T=tot(), b=S.buyer, no=S.ciNo||S.invNo, title='PACKING LIST';
+  const T=tot(), b=S.buyer, no=S.invNo, title='PACKING LIST';
   const each=packRows();
   let pt;
   if(each){
@@ -643,7 +639,7 @@ function packing(){
 }
 
 function bl(){
-  const T=tot(), s=S.ship, no=S.ciNo||S.invNo, title='SHIPPING INSTRUCTION';
+  const T=tot(), s=S.ship, no=S.invNo, title='SHIPPING INSTRUCTION';
   const pk=S.packs.filter(p=>num(p.qty)).map(p=>`${fmt(num(p.qty),0)} ${p.type}`).join(' + ');
   const tr=kvT([['B/L type',s.blType],['Incoterms',S.incoterm+(place()?' '+place():'')]]);
   const goods=`<div class="cg"><h3>CARGO DETAILS / YÜK BİLGİLERİ</h3><table class="t"><thead><tr><th>PACKAGES<br><span class="dim">Kap adedi</span></th><th>DESCRIPTION OF GOODS<br><span class="dim">Mal tanımı</span></th><th class="n">GROSS<br><span class="dim">Brüt kg</span></th><th class="n">NET<br><span class="dim">Net kg</span></th><th class="n">VOLUME<br><span class="dim">m³</span></th></tr></thead><tbody><tr><td><b>${fmt(T.pk.qty,0)}</b> ${esc(T.pkName)}${pk.includes('+')?`<br><span class="dim">${esc(pk)}</span>`:''}</td><td>${allGoods().map((g,i)=>`<div${i?' style="margin-top:8px"':''}>${g.en?`<b>${esc(g.en)}</b>`:''}${g.tr?`${g.en?'<br>':''}${esc(g.tr)}`:''}${g.hs?`<br>HS / Tariff code: ${esc(g.hs)}`:''}</div>`).join('')}</td><td class="n"><b>${fmt(T.pk.gross,2)}</b></td><td class="n"><b>${fmt(T.pk.net,2)}</b></td><td class="n"><b>${fmt(T.pk.m3,2)}</b></td></tr></tbody></table></div>`;
@@ -1139,7 +1135,7 @@ async function makePdf(kinds){
   let blob;
   try{if(document.fonts)await document.fonts.ready;blob=await vectorPdf(kinds)}
   catch(e){console.warn('vector pdf failed',e);try{if(!window.html2canvas)throw e;blob=await rasterPdf(kinds)}catch{off.innerHTML='';msg.textContent='PDF oluşturulamadı.';return}}
-  const base=(S.ciNo||S.invNo||'belge').replace(/[^\w.-]+/g,'_');
+  const base=(S.invNo||'belge').replace(/[^\w.-]+/g,'_');
   const name=kinds.length>1?`${base}_Evraklar.pdf`:`${base}_${DOCNAME[kinds[0]]}.pdf`;
   try{await dl.save({filename:name,data:blob});msg.textContent=name+' indirildi.'}
   catch(err){const c=err?.code;msg.textContent=c==='declined'?'İndirme iptal edildi.':c==='rate_limited'?'Biraz bekleyip tekrar deneyin.':c==='host_unavailable'?'Bu uygulama dosya kaydedemiyor; sayfayı tarayıcıda açın.':'İndirme başarısız oldu.'}
