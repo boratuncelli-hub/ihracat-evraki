@@ -359,6 +359,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pg .sig .sb2{flex:none;width:220px;height:64px;border:1px solid #d5d5d5;padding:6px 9px;display:flex;flex-direction:column;justify-content:space-between}
 .pg .sig .sb2 span{font-size:7.5px;color:#777;font-weight:700}
 .pg .sig .sb2 b{font-size:8.5px}
+.pg .sig .sb2{position:relative}.pg .sig .sb2.hs{width:270px;height:118px;padding:3px 5px;align-items:center;justify-content:center}.pg .sig .sb2.hs span,.pg .sig .sb2.hs b{display:none}.pg .sig .sb2 .stp{position:absolute;inset:3px 5px;width:calc(100% - 10px);height:calc(100% - 6px);object-fit:contain}.pg .sig .sb2.hg{width:270px;height:118px}.pg .sig .sb2 .sgi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:70%;width:auto;max-width:92%;object-fit:contain;z-index:2}.pg .sig .sb2.hg:not(.hs) b{position:relative;z-index:3}
 .pg .ag{display:flex;gap:12px;align-items:center}
 .pg .ag img{max-height:46px;max-width:110px;object-fit:contain}
 .pg .cg{border:2px solid #1b1b1b}
@@ -573,7 +574,7 @@ let HSON=(()=>{try{return Object.assign({pi:false,ci:true,pl:true},JSON.parse(lo
 let STON=(()=>{try{return !!JSON.parse(localStorage.getItem('ihr-stamp-on')||'false')}catch{return false}})();
 let SIG='',SGUNTIL=0;const SGD=new Set();
 function sigBox(k){const st=STON&&C.stamp,sg=SIG&&Date.now()<SGUNTIL&&SGD.has(k);return`<div class="sb2${st?' hs':''}${sg?' hg':''}"><span>AUTHORIZED SIGNATURE &amp; STAMP</span>${st?`<img class="stp" src="${esc(C.stamp)}" alt="">`:''}${sg?`<img class="sgi" src="${esc(SIG)}" alt="">`:''}<b>${esc(C.signer||C.name)}</b></div>`}
-function sigSeg(left){return`<div class="sig"><div class="note">${left||''}</div><div class="sb2"><span>AUTHORIZED SIGNATURE &amp; STAMP</span><b>${esc(C.signer||C.name)}</b></div></div>`}
+function sigSeg(left,k){return`<div class="sig"><div class="note">${left||''}</div>${sigBox(k||'bl')}</div>`}
 const contHead=(title,no)=>`<div class="ch"><span>${esc(C.name)}</span><span><b>${title}</b> &nbsp;No ${esc(no)} · continued</span></div>`;
 const z=i=>i%2?' class="z"':'';
 
@@ -972,7 +973,7 @@ document.addEventListener('click',e=>{const td=e.target.closest&&e.target.closes
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sgClose()});
 function hsSync(){const k=typeof cur==='string'?cur:'pi';$('#hsTg').hidden=k==='bl';$('#hsOn').checked=!!HSON[k];$('#hsTg').classList.toggle('on',!!HSON[k]&&k!=='bl')}
 $('#hsOn').onchange=e=>{const k=typeof cur==='string'?cur:'pi';if(k==='bl')return;HSON[k]=e.target.checked;try{localStorage.setItem('ihr-hs-on',JSON.stringify(HSON))}catch{}hsSync();renderPv();requestAnimationFrame(fit)};
-function sgSync(){const t=$('#sgTg');if(!t||t.dataset.on!=='1')return;const k=typeof cur==='string'?cur:'pi',u=!!SIG&&Date.now()<SGUNTIL;t.hidden=k==='bl';$('#sgOn').checked=u&&SGD.has(k);t.classList.toggle('on',u&&SGD.has(k))}
+function sgSync(){const t=$('#sgTg');if(!t||t.dataset.on!=='1')return;const k=typeof cur==='string'?cur:'pi',u=!!SIG&&Date.now()<SGUNTIL;t.hidden=false;$('#sgOn').checked=u&&SGD.has(k);t.classList.toggle('on',u&&SGD.has(k))}
 function stSync(){hsSync();sgSync();$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
 $('#stOn').onchange=e=>{STON=e.target.checked;try{localStorage.setItem('ihr-stamp-on',JSON.stringify(STON))}catch{}stSync();renderPv();requestAnimationFrame(fit)};
 $('#bPrint').onclick=()=>{const pages=[...$('#pv').querySelectorAll('.pg')];if(!pages.length)return;let box=$('#prt');if(!box){box=document.createElement('div');box.id='prt';document.body.appendChild(box)}
@@ -1266,7 +1267,7 @@ if(window.firebase&&cfgOk){
   let sgT=0;const sgLock=(msg)=>{SIG='';SGUNTIL=0;clearInterval(sgT);SGD.clear();sgSync();$('#sgLeft').textContent='';if(msg)$('#pdfMsg').textContent=msg;renderPv();requestAnimationFrame(fit)};
   const sgTick=()=>{const l=SGUNTIL-Date.now();if(l<=0){sgLock('İmza kilitlendi (15 dakika doldu).');return}$('#sgLeft').textContent=Math.ceil(l/60000)+' dk'};
   $('#sgTg').hidden=false;$('#sgTg').dataset.on='1';let sgPend='pi';
-  $('#sgOn').onchange=e=>{const k=typeof cur==='string'?cur:'pi';if(k==='bl')return;if(!e.target.checked){SGD.delete(k);sgSync();$('#pdfMsg').textContent='Bu belgeden imza kaldırıldı.';renderPv();requestAnimationFrame(fit);return}
+  $('#sgOn').onchange=e=>{const k=typeof cur==='string'?cur:'pi';if(!e.target.checked){SGD.delete(k);sgSync();$('#pdfMsg').textContent='Bu belgeden imza kaldırıldı.';renderPv();requestAnimationFrame(fit);return}
     if(SIG&&Date.now()<SGUNTIL){SGD.add(k);sgSync();$('#pdfMsg').textContent='Bu belge imzalandı.';renderPv();requestAnimationFrame(fit);return}
     e.target.checked=false;sgPend=k;$('#sgPw').value='';$('#sgErr').textContent='';open('#ovSig');setTimeout(()=>$('#sgPw').focus(),50)};
   $('#sgForm').onsubmit=async e=>{e.preventDefault();const m=$('#sgErr'),u=auth.currentUser;if(!u)return;m.textContent='Kontrol ediliyor…';
