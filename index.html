@@ -187,8 +187,9 @@ button{cursor:pointer}
   <div class="row"><button class="sb" id="bNo" type="button">Sıradaki numarayı ver</button></div>
 </div></details>
 
-<details class="card buy" open><summary>Alıcı <small>(Consignee)</small></summary><div class="bd">
+<details class="card buy bcl" open><summary>Alıcı <small>(Consignee)</small></summary><div class="bd">
   <label class="f w">Kayıtlı müşteriden seç<select id="custPick"><option value="">— seçin —</option></select></label>
+  <div class="f w bman"><button class="sb" id="bManual" type="button">Listede yok — alıcıyı elle gir</button></div>
   <label class="f w">Firma adı<input data-k="buyer.company"></label>
   <label class="f">Yetkili kişi<input data-k="buyer.contact"></label>
   <label class="f">Telefon<input data-k="buyer.phone" inputmode="tel"></label>
@@ -395,6 +396,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .grid td.lv.frac{background:light-dark(#f8c9c5,#5a1d18)!important;color:light-dark(#8a1c12,#ffd0cb)}
 .nowarn{display:block;margin-top:5px;padding:6px 9px;border-radius:7px;font-size:12.5px;font-weight:600;line-height:1.35}.nowarn.dup{background:light-dark(#fdeceb,#2a1514);color:light-dark(#b42318,#ffb4ab);border:1px solid light-dark(#f5b5ae,#5a1d18)}.nowarn.skip{background:light-dark(#fff4d6,#2a2210);color:light-dark(#7a5a00,#f0cf72);border:1px solid light-dark(#e3c46b,#6b5520)}
 input[data-k=invNo].dup{border-color:#d92d20!important;background:light-dark(#fff4f2,#2a1514)!important}input[data-k=invNo].skip{border-color:#d9a400!important}
+.card.buy.bcl .bd>*:not(:first-child):not(.bman){display:none!important}.card.buy:not(.bcl) .bman{display:none!important}.bman{margin-top:-4px}.bman .sb{font-size:12.5px}
 .qbtn{font-weight:600;background:light-dark(#fff4d6,#2a2210);border-color:light-dark(#e3c46b,#6b5520);color:light-dark(#7a5a00,#f0cf72)}
 .dlg.qd{width:min(860px,100%)}.qd textarea{font:inherit;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .qt{width:100%;border-collapse:collapse;font-size:14px}.qt th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px}.qt td{padding:5px 6px;border-top:1px solid var(--line)}
@@ -782,7 +784,8 @@ function noCheck(){const v=String(S.invNo||'').trim(),w=$('#noWarn'),inp=documen
     else{const m=v.match(/^(.*?)(\d+)$/);if(m){const pre=m[1],n=+m[2],w2=m[2].length;let mx=0;o.forEach(x=>{const q=String(x.invNo).trim().match(/^(.*?)(\d+)$/);if(q&&q[1]===pre&&+q[2]>mx)mx=+q[2]});
       if(mx&&n>mx+1){const f=k=>pre+String(k).padStart(w2,'0'),gap=n-mx-1;r={t:'skip',m:`Numara atlandı: son kullanılan ${f(mx)}, sıradaki ${f(mx+1)} olmalı. ${gap===1?f(mx+1)+' boş kalıyor.':gap+' numara boş kalıyor ('+f(mx+1)+' – '+f(n-1)+').'}`}}}}}
   w.hidden=!r.t;w.className='nowarn'+(r.t?' '+r.t:'');w.textContent=r.m||'';if(inp){inp.classList.toggle('dup',r.t==='dup');inp.classList.toggle('skip',r.t==='skip')}return r}
-function status(){try{noCheck()}catch{}const e=$('#saveSt');e.textContent=dirty?'Kaydedilmedi':(isSample?'Örnek veri':'Kaydedildi');e.className='st'+(dirty?' dirty':'');$('#curName').textContent=S.invNo||'Yeni belge'}
+let BMAN='';function buyerShow(force){const c=document.querySelector('.card.buy');if(!c)return;if(force)BMAN=S.id;if(BMAN===S.id||String(S.buyer&&S.buyer.company||'').trim())c.classList.remove('bcl');else c.classList.add('bcl')}
+function status(){try{buyerShow()}catch{}try{noCheck()}catch{}const e=$('#saveSt');e.textContent=dirty?'Kaydedilmedi':(isSample?'Örnek veri':'Kaydedildi');e.className='st'+(dirty?' dirty':'');$('#curName').textContent=S.invNo||'Yeni belge'}
 function draft(){const o=ls.read();o.draft=S;ls.write(o)}
 
 document.addEventListener('input',e=>{
@@ -991,6 +994,7 @@ $('#bPrint').onclick=()=>{const pages=[...$('#pv').querySelectorAll('.pg')];if(!
   box.innerHTML='';pages.forEach(pg=>{const c=pg.cloneNode(true);c.style.transform='';box.appendChild(c)});document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');box.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>{try{window.print()}catch{$('#pdfMsg').textContent='Bu görünümde yazdırma kullanılamıyor, PDF indirip yazdırın.'}setTimeout(()=>{if(document.body.classList.contains('printing')&&!matchMedia('print').matches)done()},1500)},50)};
+$('#bManual').onclick=()=>{buyerShow(true);const i=document.querySelector('[data-k="buyer.company"]');if(i)i.focus()};
 $('#bCus').onclick=()=>{$('#cusQ').value='';$('#nfCus').hidden=true;arcRender();open('#ovCus');$('#cusQ').focus()};
 $('#bPrd').onclick=()=>{$('#prdQ').value='';$('#nfPrd').hidden=true;arcRender();open('#ovPrd');$('#prdQ').focus()};
 let armed=null;
