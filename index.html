@@ -169,6 +169,7 @@ button{cursor:pointer}
 <nav class="sw" id="sw" hidden><button data-v="form" class="on">Form</button><button data-v="pv">Önizleme</button></nav>
 <main class="wrap">
 <section class="form" id="form">
+<div class="drb" id="drBar" hidden><span id="drTxt"></span><button class="sb" id="drLoad" type="button">Geri yükle</button><button class="sb" id="drDrop" type="button">Sil</button></div>
 
 <div class="card imp" id="impDrop" hidden>
   <div><b>PDF'ten doldur</b><span>Müşterinin siparişini ya da bir proformayı yükleyin; ürünler, alıcı ve ağırlıklar forma aktarılsın.</span></div>
@@ -397,6 +398,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .nowarn{display:block;margin-top:5px;padding:6px 9px;border-radius:7px;font-size:12.5px;font-weight:600;line-height:1.35}.nowarn.dup{background:light-dark(#fdeceb,#2a1514);color:light-dark(#b42318,#ffb4ab);border:1px solid light-dark(#f5b5ae,#5a1d18)}.nowarn.skip{background:light-dark(#fff4d6,#2a2210);color:light-dark(#7a5a00,#f0cf72);border:1px solid light-dark(#e3c46b,#6b5520)}
 input[data-k=invNo].dup{border-color:#d92d20!important;background:light-dark(#fff4f2,#2a1514)!important}input[data-k=invNo].skip{border-color:#d9a400!important}
 .card.buy.bcl .bd>*:not(:first-child):not(.bman){display:none!important}.card.buy:not(.bcl) .bman{display:none!important}.bman{margin-top:-4px}.bman .sb{font-size:12.5px}
+.drb{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:1px solid light-dark(#e3c46b,#6b5520);background:light-dark(#fff8e1,#2a2210);color:light-dark(#5c4300,#f0cf72);font-size:13.5px;font-weight:600}.drb[hidden]{display:none}.drb span{flex:1;min-width:200px}
 .qbtn{font-weight:600;background:light-dark(#fff4d6,#2a2210);border-color:light-dark(#e3c46b,#6b5520);color:light-dark(#7a5a00,#f0cf72)}
 .dlg.qd{width:min(860px,100%)}.qd textarea{font:inherit;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .qt{width:100%;border-collapse:collapse;font-size:14px}.qt th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px}.qt td{padding:5px 6px;border-top:1px solid var(--line)}
@@ -861,7 +863,7 @@ $('#bSave').onclick=async()=>{const b=$('#bSave');if(b.classList.contains('busy'
   try{S.updated=Date.now();await store.put('shipments',S.id,S);SHIPS=SHIPS.filter(s=>s.id!==S.id).concat(JSON.parse(JSON.stringify(S)));dirty=false;isSample=false;status();svBtn('ok','✓ Kaydedildi',2200)}
   catch(err){e.textContent=err?.code==='quota_exceeded'?'Depo dolu: eski kayıtları silin':'Kaydedilemedi';e.className='st dirty';svBtn('err','Kaydedilemedi',3000)}
 };
-$('#bRel').onclick=async()=>{const b=$('#bRel');b.disabled=true;b.textContent='Yenileniyor…';try{draft()}catch{}try{await fetch(location.href,{cache:'reload'})}catch{}location.reload()};
+$('#bRel').onclick=async()=>{const b=$('#bRel');b.disabled=true;b.textContent='Yenileniyor…';try{draft();sessionStorage.setItem('ihr-keep','1')}catch{}try{await fetch(location.href,{cache:'reload'})}catch{}location.reload()};
 function openShip(s,copy){S=merge(blankS(),JSON.parse(JSON.stringify(s)));if(copy){S.id=uid();S.invNo='';S.ciNo='';S.date=today();S.ship.blNo='';S.ship.container='';S.ship.seal='';S.ship.booking=''}isSample=false;dirty=!!copy;fillForm();renderPv();status();draft()}
 $('#bNew').onclick=()=>{const keep={currency:S.currency,payment:S.payment,paymentTr:S.paymentTr,goodsEn:S.goodsEn,goodsTr:S.goodsTr,hs:S.hs};S=merge(blankS(),keep);isSample=false;dirty=true;fillForm();renderPv();status();applyNo();window.scrollTo(0,0)};
 
@@ -995,6 +997,8 @@ $('#bPrint').onclick=()=>{const pages=[...$('#pv').querySelectorAll('.pg')];if(!
   const done=()=>{document.body.classList.remove('printing');box.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>{try{window.print()}catch{$('#pdfMsg').textContent='Bu görünümde yazdırma kullanılamıyor, PDF indirip yazdırın.'}setTimeout(()=>{if(document.body.classList.contains('printing')&&!matchMedia('print').matches)done()},1500)},50)};
 $('#bManual').onclick=()=>{buyerShow(true);const i=document.querySelector('[data-k="buyer.company"]');if(i)i.focus()};
+$('#drLoad').onclick=()=>{if(!DRAFT)return;S=merge(blankS(),DRAFT);dirty=true;fillForm();renderLines&&renderLines();renderPv();status();$('#drBar').hidden=true};
+$('#drDrop').onclick=()=>{const o=ls.read();delete o.draft;ls.write(o);$('#drBar').hidden=true};
 $('#bCus').onclick=()=>{$('#cusQ').value='';$('#nfCus').hidden=true;arcRender();open('#ovCus');$('#cusQ').focus()};
 $('#bPrd').onclick=()=>{$('#prdQ').value='';$('#nfPrd').hidden=true;arcRender();open('#ovPrd');$('#prdQ').focus()};
 let armed=null;
@@ -1237,8 +1241,9 @@ $('#impApply').onclick=impApply;
 $('#impStop').onclick=()=>{impCtl?.abort();shut($('#ovImp'))};
 
 /* ---------- boot ---------- */
-const lsd=ls.read();
-if(lsd.draft){S=merge(blankS(),lsd.draft);isSample=false}
+const lsd=ls.read();let KEEP=false;try{KEEP=sessionStorage.getItem('ihr-keep')==='1';sessionStorage.removeItem('ihr-keep')}catch{}
+const DRAFT=lsd.draft||null;
+S=blankS();isSample=false;if(KEEP&&DRAFT)S=merge(blankS(),DRAFT);
 if(lsd.settings)C=merge(blankC(),lsd.settings);
 fillForm();renderPv();status();
 async function loadAll(){
@@ -1247,7 +1252,9 @@ async function loadAll(){
   try{CUST=await store.list('customers')}catch{CUST=[]}
   try{PROD=await store.list('products')}catch{PROD=[]}
   custPick();prodDL();bankOpts();
-  if(!lsd.draft&&SHIPS.length){openShip(SHIPS.slice().sort((a,b)=>(b.updated||0)-(a.updated||0))[0])}else{renderPv();status()}
+  renderPv();status();
+  if(!KEEP&&DRAFT){const has=(DRAFT.items||[]).some(i=>i.desc||i.ref||i.qty)||String(DRAFT.buyer&&DRAFT.buyer.company||'').trim(),sv=SHIPS.find(x=>x.id===DRAFT.id),strip=o=>{const c=JSON.parse(JSON.stringify(o));delete c.updated;return JSON.stringify(c)};
+    if(has&&(!sv||strip(sv)!==strip(merge(blankS(),DRAFT)))){$('#drTxt').textContent=`Kaydedilmemiş bir çalışmanız var: ${DRAFT.invNo||'numarasız belge'}${DRAFT.buyer&&DRAFT.buyer.company?' — '+DRAFT.buyer.company:''}`;$('#drBar').hidden=false}}
 }
 /* ---------- yedek: indir / yükle ---------- */
 $('#bBackup').onclick=async()=>{const m=$('#setMsg');m.textContent='Hazırlanıyor…';
