@@ -267,6 +267,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
     <button data-d="pi" class="on">Proforma</button><button data-d="ci">Commercial Invoice</button><button data-d="pl">Packing List</button><button data-d="bl">Konşimento</button>
   </div>
   <div class="acts">
+    <label class="stt" id="hsTg" title="Bu belgede GTİP (HS / Tariff Code) sütununu göster"><input type="checkbox" id="hsOn"> GTİP</label>
     <label class="stt" id="stTg" title="Kaşe görselini belgelere bas"><input type="checkbox" id="stOn"> Kaşeli</label>
     <button class="sb prb" id="bPrint" type="button">🖨 Yazdır</button>
     <button class="sb p" id="bPdf">Bu belgeyi PDF indir</button>
@@ -559,6 +560,7 @@ const sellerBody=()=>`<div class="big">${esc(C.name)}</div>${lines([C.addr1,C.ad
 function buyerBody(){const b=S.buyer;return`<div class="big">${esc(b.company)}</div>${lines([b.contact&&b.contact!==b.company?'Attn: '+b.contact:'',b.address,[b.city,b.country].filter(Boolean).join(', '),b.phone&&'Tel: '+b.phone,b.email,b.taxNo&&(b.taxLabel||'Tax no')+': '+b.taxNo,b.taxNo2&&(b.taxLabel2||'Reg. no')+': '+b.taxNo2])}`}
 const place=()=>'';
 function termsBody(){return kvT([['Incoterms',S.incoterm+(place()?' '+place():'')],['Payment',S.payment],['Country of origin',S.originCountry],['Currency',cur3()]])}
+let HSON=(()=>{try{return Object.assign({pi:false,ci:true,pl:true},JSON.parse(localStorage.getItem('ihr-hs-on')||'{}'))}catch{return{pi:false,ci:true,pl:true}}})();
 let STON=(()=>{try{return !!JSON.parse(localStorage.getItem('ihr-stamp-on')||'false')}catch{return false}})();
 function sigBox(){const st=STON&&C.stamp;return`<div class="sb2${st?' hs':''}"><span>AUTHORIZED SIGNATURE &amp; STAMP</span>${st?`<img class="stp" src="${esc(C.stamp)}" alt="">`:''}<b>${esc(C.signer||C.name)}</b></div>`}
 function sigSeg(left){return`<div class="sig"><div class="note">${left||''}</div><div class="sb2"><span>AUTHORIZED SIGNATURE &amp; STAMP</span><b>${esc(C.signer||C.name)}</b></div></div>`}
@@ -573,9 +575,10 @@ function invoice(kind){
   if(!ci&&S.validUntil)meta.push(['Valid until',dTR(S.validUntil)]);
   const L=mergeItems(T.items.filter(i=>i.desc||i.q||i.ref));
   const hasRef=L.some(i=>i.ref);
-  const head=`<tr><th class="c" style="width:26px">NO</th>${hasRef?'<th class="rf">ITEM / PRODUCT</th>':''}<th>DESCRIPTION OF GOODS</th>${ci?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th><th class="n">UNIT PRICE<br>(${c})</th><th class="n">AMOUNT<br>(${c})</th></tr>`;
-  const rows=L.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td class="rf">${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${ci?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td><td class="n">${fmt(i.p,2,4)}</td><td class="n">${fmt(i.v,4)}</td></tr>`);
-  const span=(hasRef?3:2)+(ci?1:0);
+  const shs=!!HSON[ci?'ci':'pi'];
+  const head=`<tr><th class="c" style="width:26px">NO</th>${hasRef?'<th class="rf">ITEM / PRODUCT</th>':''}<th>DESCRIPTION OF GOODS</th>${shs?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th><th class="n">UNIT PRICE<br>(${c})</th><th class="n">AMOUNT<br>(${c})</th></tr>`;
+  const rows=L.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td class="rf">${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${shs?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td><td class="n">${fmt(i.p,2,4)}</td><td class="n">${fmt(i.v,4)}</td></tr>`);
+  const span=(hasRef?3:2)+(shs?1:0);
   const foot=`<tr class="tf"><td colspan="${span}">TOTAL</td><td></td><td></td><td></td><td class="n">${fmt(T.sub)}</td></tr>`;
   const grand=ci?T.grand:T.sub;
   const ex=ci?[['Subtotal',T.sub],['Discount',-T.dis]].filter((r,i)=>i===0?T.dis:r[1]):[];
@@ -612,7 +615,7 @@ function packing(){
       rows:P.map((p,i)=>`<tr${z(i)}><td>${esc(p.desc||S.goodsEn)}</td><td class="n">${fmt(num(p.qty),0)}</td><td class="c">${esc(p.type)}</td><td class="n">${fmt(num(p.net),2)}</td><td class="n">${fmt(num(p.gross),2)}</td><td class="n">${fmt(num(p.m3),2)}</td></tr>`),
       foot:P.length>1?`<tr class="tf"><td>TOTAL</td><td class="n">${fmt(T.pk.qty,0)}</td><td></td><td class="n">${fmt(T.pk.net,2)}</td><td class="n">${fmt(T.pk.gross,2)}</td><td class="n">${fmt(T.pk.m3,2)}</td></tr>`:''};
   }
-  const gl=mergeItems(T.items.filter(i=>i.desc||i.ref)),hasHs=gl.some(i=>i.hs||S.hs),hasRef=gl.some(i=>i.ref);
+  const gl=mergeItems(T.items.filter(i=>i.desc||i.ref)),hasHs=!!HSON.pl&&gl.some(i=>i.hs||S.hs),hasRef=gl.some(i=>i.ref);
   const it={open:`<table class="t"><thead><tr><th class="c" style="width:26px">NO</th>${hasRef?'<th class="rf">ITEM / PRODUCT</th>':''}<th>CONTENTS / ITEM DESCRIPTION</th>${hasHs?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th></tr></thead><tbody>`,close:'</tbody></table>',
     rows:gl.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td class="rf">${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${hasHs?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td></tr>`),
     foot:''};
@@ -842,7 +845,7 @@ function pvOpen(on){try{stSync()}catch{}document.body.classList.toggle('pvopen',
 $('#bPv').onclick=()=>pvOpen(!document.body.classList.contains('pvopen'));
 $('#pvClose').onclick=()=>pvOpen(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pvopen')&&!document.querySelector('.ov.on'))pvOpen(false)});
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.d;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));renderPv()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.d;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));try{hsSync()}catch{}renderPv()};
 $('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.v=b.dataset.v;$$('#sw button').forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.v==='pv')requestAnimationFrame(fit);window.scrollTo(0,0)};
 document.body.dataset.v='form';
 
@@ -957,7 +960,9 @@ document.addEventListener('click',e=>{const td=e.target.closest&&e.target.closes
   b.innerHTML=`<b>Tutarın sonu 00 olsun diye önerilen birim fiyat</b><div style="font-size:12px;color:var(--mut)">Şu an: ${esc(pStr(p))} × ${esc(fmt(q,0,3))} = ${esc(fmt(q*p,4))}</div>${sg.length?sg.map(x=>`<button class="so" type="button" data-sgp="${x}">${esc(pStr(x))}<span>→ ${esc(sym()+' '+fmt(q*x,4))} (${x<p?'−':'+'}${esc(fmt(Math.abs(x-p),4))})</span></button>`).join(''):'<div>Uygun öneri bulunamadı.</div>'}<div class="sx"><span>Seçince birim fiyat değişir</span><button class="sb" type="button" data-sgx>Kapat</button></div>`;
   document.body.appendChild(b);const r=td.getBoundingClientRect();b.style.top=(r.bottom+window.scrollY+8)+'px';b.style.left=Math.max(8,r.right+window.scrollX-300+30)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sgClose()});
-function stSync(){$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
+function hsSync(){const k=typeof cur==='string'?cur:'pi';$('#hsTg').hidden=k==='bl';$('#hsOn').checked=!!HSON[k];$('#hsTg').classList.toggle('on',!!HSON[k]&&k!=='bl')}
+$('#hsOn').onchange=e=>{const k=typeof cur==='string'?cur:'pi';if(k==='bl')return;HSON[k]=e.target.checked;try{localStorage.setItem('ihr-hs-on',JSON.stringify(HSON))}catch{}hsSync();renderPv();requestAnimationFrame(fit)};
+function stSync(){hsSync();$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
 $('#stOn').onchange=e=>{STON=e.target.checked;try{localStorage.setItem('ihr-stamp-on',JSON.stringify(STON))}catch{}stSync();renderPv();requestAnimationFrame(fit)};
 $('#bPrint').onclick=()=>{const pages=[...$('#pv').querySelectorAll('.pg')];if(!pages.length)return;let box=$('#prt');if(!box){box=document.createElement('div');box.id='prt';document.body.appendChild(box)}
   box.innerHTML='';pages.forEach(pg=>{const c=pg.cloneNode(true);c.style.transform='';box.appendChild(c)});document.body.classList.add('printing');
