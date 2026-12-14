@@ -177,7 +177,7 @@ button{cursor:pointer}
 </div>
 
 <details class="card doc" open><summary>Belge bilgileri</summary><div class="bd">
-  <label class="f">Proforma no<input data-k="invNo"></label>
+  <label class="f">Proforma no<input data-k="invNo"><span class="nowarn" id="noWarn" hidden></span></label>
   <label class="f">Tarih<input data-k="date" type="date"></label>
   <label class="f">Commercial invoice no<input data-k="ciNo" placeholder="Boşsa proforma no"></label>
   <label class="f">Proforma geçerlilik<input data-k="validUntil" type="date"></label>
@@ -393,6 +393,8 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .sgb::before{content:'';position:absolute;top:-7px;right:40px;width:12px;height:12px;background:inherit;border-left:1px solid light-dark(#e3c46b,#6b5520);border-top:1px solid light-dark(#e3c46b,#6b5520);transform:rotate(45deg)}
 .sgb b{display:block;margin-bottom:6px}.sgb .so{display:flex;width:100%;justify-content:space-between;gap:8px;margin-top:5px;font:inherit;padding:7px 10px;border-radius:7px;border:1px solid light-dark(#d9c27a,#6b5520);background:light-dark(#fff,#1c1a10);color:inherit;cursor:pointer}.sgb .so:hover{background:light-dark(#fff1bf,#3a3214)}.sgb .so span{color:var(--mut)}.sgb .sx{margin-top:6px;font-size:12px;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
 .grid td.lv.frac{background:light-dark(#f8c9c5,#5a1d18)!important;color:light-dark(#8a1c12,#ffd0cb)}
+.nowarn{display:block;margin-top:5px;padding:6px 9px;border-radius:7px;font-size:12.5px;font-weight:600;line-height:1.35}.nowarn.dup{background:light-dark(#fdeceb,#2a1514);color:light-dark(#b42318,#ffb4ab);border:1px solid light-dark(#f5b5ae,#5a1d18)}.nowarn.skip{background:light-dark(#fff4d6,#2a2210);color:light-dark(#7a5a00,#f0cf72);border:1px solid light-dark(#e3c46b,#6b5520)}
+input[data-k=invNo].dup{border-color:#d92d20!important;background:light-dark(#fff4f2,#2a1514)!important}input[data-k=invNo].skip{border-color:#d9a400!important}
 .qbtn{font-weight:600;background:light-dark(#fff4d6,#2a2210);border-color:light-dark(#e3c46b,#6b5520);color:light-dark(#7a5a00,#f0cf72)}
 .dlg.qd{width:min(860px,100%)}.qd textarea{font:inherit;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .qt{width:100%;border-collapse:collapse;font-size:14px}.qt th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px}.qt td{padding:5px 6px;border-top:1px solid var(--line)}
@@ -774,7 +776,13 @@ function sums(){catMark();
 }
 let rT;
 function changed(){dirty=true;status();sums();clearTimeout(rT);rT=setTimeout(()=>{renderPv();draft()},150)}
-function status(){const e=$('#saveSt');e.textContent=dirty?'Kaydedilmedi':(isSample?'Örnek veri':'Kaydedildi');e.className='st'+(dirty?' dirty':'');$('#curName').textContent=S.invNo||'Yeni belge'}
+function noCheck(){const v=String(S.invNo||'').trim(),w=$('#noWarn'),inp=document.querySelector('input[data-k=invNo]');if(!w)return{};let r={};
+  if(v){const nk=x=>String(x||'').trim().toLocaleUpperCase('tr'),o=SHIPS.filter(x=>x.id!==S.id&&x.invNo),d=o.find(x=>nk(x.invNo)===nk(v));
+    if(d)r={t:'dup',m:`Bu numara zaten kullanılmış: ${d.invNo} — ${d.buyer&&d.buyer.company||'alıcı yok'}${d.date?', '+dTR(d.date):''}. Aynı numarayla kaydedilemez.`};
+    else{const m=v.match(/^(.*?)(\d+)$/);if(m){const pre=m[1],n=+m[2],w2=m[2].length;let mx=0;o.forEach(x=>{const q=String(x.invNo).trim().match(/^(.*?)(\d+)$/);if(q&&q[1]===pre&&+q[2]>mx)mx=+q[2]});
+      if(mx&&n>mx+1){const f=k=>pre+String(k).padStart(w2,'0'),gap=n-mx-1;r={t:'skip',m:`Numara atlandı: son kullanılan ${f(mx)}, sıradaki ${f(mx+1)} olmalı. ${gap===1?f(mx+1)+' boş kalıyor.':gap+' numara boş kalıyor ('+f(mx+1)+' – '+f(n-1)+').'}`}}}}}
+  w.hidden=!r.t;w.className='nowarn'+(r.t?' '+r.t:'');w.textContent=r.m||'';if(inp){inp.classList.toggle('dup',r.t==='dup');inp.classList.toggle('skip',r.t==='skip')}return r}
+function status(){try{noCheck()}catch{}const e=$('#saveSt');e.textContent=dirty?'Kaydedilmedi':(isSample?'Örnek veri':'Kaydedildi');e.className='st'+(dirty?' dirty':'');$('#curName').textContent=S.invNo||'Yeni belge'}
 function draft(){const o=ls.read();o.draft=S;ls.write(o)}
 
 document.addEventListener('input',e=>{
@@ -844,6 +852,8 @@ function prodDL(){setTimeout(()=>{try{catMark()}catch{}},0);$('#prodList').inner
 let svT=0;const svBtn=(cls,txt,ms)=>{const b=$('#bSave');clearTimeout(svT);b.classList.remove('busy','ok','err');if(cls)b.classList.add(cls);b.textContent=txt;if(ms)svT=setTimeout(()=>{b.classList.remove('ok','err');b.textContent='Kaydet'},ms)};
 $('#bSave').onclick=async()=>{const b=$('#bSave');if(b.classList.contains('busy'))return;
   if(!S.invNo){$('#saveSt').textContent='Önce proforma no girin';svBtn('err','Proforma no yok',2200);return}
+  const nc=noCheck();if(nc.t==='dup'){svBtn('err','Numara kullanılmış',2600);document.querySelector('input[data-k=invNo]').scrollIntoView({block:'center'});return}
+  if(nc.t==='skip'&&!b.dataset.skipOk){b.dataset.skipOk='1';svBtn('err','Atlandı · tekrar bas',4000);setTimeout(()=>delete b.dataset.skipOk,4000);document.querySelector('input[data-k=invNo]').scrollIntoView({block:'center'});return}delete b.dataset.skipOk;
   const e=$('#saveSt');e.textContent='Kaydediliyor…';svBtn('busy','Kaydediliyor…');
   try{S.updated=Date.now();await store.put('shipments',S.id,S);SHIPS=SHIPS.filter(s=>s.id!==S.id).concat(JSON.parse(JSON.stringify(S)));dirty=false;isSample=false;status();svBtn('ok','✓ Kaydedildi',2200)}
   catch(err){e.textContent=err?.code==='quota_exceeded'?'Depo dolu: eski kayıtları silin':'Kaydedilemedi';e.className='st dirty';svBtn('err','Kaydedilemedi',3000)}
