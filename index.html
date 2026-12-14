@@ -369,6 +369,10 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pg .cg .t th .dim{color:#666;font-weight:400}
 .pg .cg .t td{font-size:12px;padding:12px 10px 14px;border-bottom:0;line-height:1.45}
 .pg .cg .t td b{font-size:14px}
+.pg .cgs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1.5px solid #1b1b1b}.pg .cgk{padding:8px 12px 10px;border-left:1px solid #1b1b1b;display:flex;flex-direction:column;gap:4px}.pg .cgk:first-child{border-left:0}
+.pg .cgk span{font-size:8.5px;font-weight:700;color:#1b1b1b;letter-spacing:.02em}.pg .cgk span i{display:block;font-style:normal;font-weight:400;color:#666}.pg .cgk b{font-size:17px;font-weight:700;color:#000}.pg .cgk b small{font-size:10px;font-weight:600;color:#333}
+.pg .cgp{font-size:9px;padding:4px 12px;border-bottom:1px solid #1b1b1b}
+.pg .cg .cgt th{font-size:8.5px;padding:6px 10px;border-bottom:1px solid #1b1b1b}.pg .cg .cgt td{font-size:11.5px;padding:7px 10px;border-bottom:1px solid #d5d5d5;line-height:1.35}.pg .cg .cgt tr:last-child td{border-bottom:0}.pg .cg .cgt td b{font-size:12.5px}
 .pg .ch{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:6px;border-bottom:2px solid var(--acc);font-size:9px}
 .pg .ch b{font-size:12px}
 .pg .pf{position:absolute;left:44px;right:44px;bottom:24px;border-top:1px solid #d5d5d5;padding-top:6px;display:flex;justify-content:space-between;gap:20px;font-size:7.5px;color:#777}
@@ -642,7 +646,9 @@ function bl(){
   const T=tot(), s=S.ship, no=S.invNo, title='SHIPPING INSTRUCTION';
   const pk=S.packs.filter(p=>num(p.qty)).map(p=>`${fmt(num(p.qty),0)} ${p.type}`).join(' + ');
   const tr=kvT([['B/L type',s.blType],['Incoterms',S.incoterm+(place()?' '+place():'')]]);
-  const goods=`<div class="cg"><h3>CARGO DETAILS / YÜK BİLGİLERİ</h3><table class="t"><thead><tr><th>PACKAGES<br><span class="dim">Kap adedi</span></th><th>DESCRIPTION OF GOODS<br><span class="dim">Mal tanımı</span></th><th class="n">GROSS<br><span class="dim">Brüt kg</span></th><th class="n">NET<br><span class="dim">Net kg</span></th><th class="n">VOLUME<br><span class="dim">m³</span></th></tr></thead><tbody><tr><td><b>${fmt(T.pk.qty,0)}</b> ${esc(T.pkName)}${pk.includes('+')?`<br><span class="dim">${esc(pk)}</span>`:''}</td><td>${allGoods().map((g,i)=>`<div${i?' style="margin-top:8px"':''}>${g.en?`<b>${esc(g.en)}</b>`:''}${g.tr?`${g.en?'<br>':''}${esc(g.tr)}`:''}${g.hs?`<br>HS / Tariff code: ${esc(g.hs)}`:''}</div>`).join('')}</td><td class="n"><b>${fmt(T.pk.gross,2)}</b></td><td class="n"><b>${fmt(T.pk.net,2)}</b></td><td class="n"><b>${fmt(T.pk.m3,2)}</b></td></tr></tbody></table></div>`;
+  const G=allGoods(),kv=(l,t,v,u)=>`<div class="cgk"><span>${l}<i>${t}</i></span><b>${v}${u?` <small>${u}</small>`:''}</b></div>`;
+  const goods=`<div class="cg"><h3>CARGO DETAILS / YÜK BİLGİLERİ</h3><div class="cgs">${kv('PACKAGES','Kap adedi',T.pk.qty?fmt(T.pk.qty,0):'—',T.pk.qty?esc(T.pkName):'')}${kv('GROSS WEIGHT','Brüt ağırlık',fmt(T.pk.gross,2),'kg')}${kv('NET WEIGHT','Net ağırlık',fmt(T.pk.net,2),'kg')}${kv('VOLUME','Hacim',fmt(T.pk.m3,2),'m³')}</div>${pk.includes('+')?`<div class="cgp">Packages: ${esc(pk)}</div>`:''}
+<table class="t cgt"><thead><tr><th>DESCRIPTION OF GOODS <span class="dim">/ Mal tanımı (EN)</span></th><th>TÜRKÇE <span class="dim">/ Turkish</span></th>${G.some(g=>g.hs)?'<th class="c" style="width:110px">HS CODE <span class="dim">/ GTİP</span></th>':''}</tr></thead><tbody>${G.length?G.map(g=>`<tr><td><b>${esc(g.en||'')}</b></td><td>${esc(g.tr||'')}</td>${G.some(x=>x.hs)?`<td class="c">${esc(g.hs||'')}</td>`:''}</tr>`).join(''):'<tr><td colspan="2" class="dim">Mal tanımı girilmedi</td></tr>'}</tbody></table></div>`;
   const ag=C.agent.name||C.agent.addr?box('CUSTOMS AGENT / GÜMRÜK MÜŞAVİRİ',`<div class="ag">${C.agentLogo?`<img src="${esc(C.agentLogo)}" alt="">`:''}<div><div class="big">${esc(C.agent.name)}</div>${esc(C.agent.addr)}</div></div>`):'';
   return{title,no,cont:contHead(title,no),segs:[
     {h:hdr(title,'Konşimento Talimatı',[['Invoice no',no],['Date',dTR(S.date)]])},
