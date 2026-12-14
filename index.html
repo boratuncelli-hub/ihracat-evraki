@@ -59,6 +59,7 @@ button{cursor:pointer}
     <button class="btn" id="bCus" type="button">Müşteriler</button>
     <button class="btn" id="bPrd" type="button">Ürünler</button>
     <button class="btn" id="bSet">Firma ayarları</button>
+    <button class="btn lgb" id="bLog" type="button" hidden title="Diğer kullanıcıların belgelerde yaptığı değişiklikler (sadece size görünür)">Değişiklikler<span class="lgn" id="logN" hidden></span></button>
     <button class="btn" id="bOut" hidden>Çıkış</button>
     <button class="btn rlb" id="bRel" type="button" title="Programı yenile: son değişiklikleri yükler, formdaki bilgiler kaybolmaz">↻ Yenile</button>
     <button class="btn pvb" id="bPv" type="button">Belgeleri gör</button>
@@ -268,6 +269,11 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
   <label class="f w">Şifre<input type="password" id="sgPw" autocomplete="current-password"></label>
   <div class="f w nact"><span class="nmsg" id="sgErr"></span><button class="sb" type="button" data-close>Vazgeç</button><button class="sb nok" type="submit">Onayla ve imzala</button></div></form>
 </div></div>
+<div class="ov" id="ovLog"><div class="dlg" style="width:min(820px,100%)">
+  <div class="hd"><h2>Değişiklikler <small>— sadece size görünür</small></h2><button class="sb" data-close>Kapat</button></div>
+  <div class="lgf"><label><input type="checkbox" id="logMine"> Kendi değişikliklerimi de göster</label><input type="search" id="logQ" placeholder="Ara: fatura no, kişi, müşteri, ürün"></div>
+  <div class="lst" id="logList"></div>
+</div></div>
 <section class="pvcol" id="pvcol" role="dialog" aria-label="Belge önizleme">
   <div class="pvbar"><b>Belgeler</b><button class="sb" id="pvClose" type="button">Kapat (Esc)</button></div>
   <div class="tabs" id="tabs">
@@ -401,6 +407,10 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 input[data-k=invNo].dup{border-color:#d92d20!important;background:light-dark(#fff4f2,#2a1514)!important}input[data-k=invNo].skip{border-color:#d9a400!important}
 .card.buy.bcl .bd>*:not(:first-child):not(.bman){display:none!important}.card.buy:not(.bcl) .bman{display:none!important}.bman{margin-top:-4px}.bman .sb{font-size:12.5px}
 .drb{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;border:1px solid light-dark(#e3c46b,#6b5520);background:light-dark(#fff8e1,#2a2210);color:light-dark(#5c4300,#f0cf72);font-size:13.5px;font-weight:600}.drb[hidden]{display:none}.drb span{flex:1;min-width:200px}
+.lgb{position:relative}.lgn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:#e30613;color:#fff;font-size:11px;font-weight:800}.lgn[hidden]{display:none}
+.lgf{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}.lgf input[type=search]{flex:1;min-width:200px;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.lge{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px}.lge.new{border-color:#e30613;box-shadow:inset 3px 0 0 #e30613}.lge .lh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px}.lge .lh b{font-size:14px}.lge .lh .wh{margin-left:auto;color:var(--mut);font-size:12px}.lge .lh .who{font-weight:700;color:light-dark(#1d4ed8,#93b4ff)}
+.lge ul{margin:2px 0 0;padding-left:18px;font-size:13px;line-height:1.45}.lge .del{color:#b42318;font-weight:700}
 .qbtn{font-weight:600;background:light-dark(#fff4d6,#2a2210);border-color:light-dark(#e3c46b,#6b5520);color:light-dark(#7a5a00,#f0cf72)}
 .dlg.qd{width:min(860px,100%)}.qd textarea{font:inherit;font-size:15px;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
 .qt{width:100%;border-collapse:collapse;font-size:14px}.qt th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px}.qt td{padding:5px 6px;border-top:1px solid var(--line)}
@@ -789,6 +799,23 @@ function noCheck(){const v=String(S.invNo||'').trim(),w=$('#noWarn'),inp=documen
       if(mx&&n>mx+1){const f=k=>pre+String(k).padStart(w2,'0'),gap=n-mx-1;r={t:'skip',m:`Numara atlandı: son kullanılan ${f(mx)}, sıradaki ${f(mx+1)} olmalı. ${gap===1?f(mx+1)+' boş kalıyor.':gap+' numara boş kalıyor ('+f(mx+1)+' – '+f(n-1)+').'}`}}}}}
   w.hidden=!r.t;w.className='nowarn'+(r.t?' '+r.t:'');w.textContent=r.m||'';if(inp){inp.classList.toggle('dup',r.t==='dup');inp.classList.toggle('skip',r.t==='skip')}return r}
 let BMAN='';function buyerShow(force){const c=document.querySelector('.card.buy');if(!c)return;if(force)BMAN=S.id;if(BMAN===S.id||String(S.buyer&&S.buyer.company||'').trim())c.classList.remove('bcl');else c.classList.add('bcl')}
+const ADMIN='boratuncelli@gmail.com';let ME='';
+function lgDiff(a,b){const L=[],f=(k,l)=>{const g=o=>k.split('.').reduce((x,y)=>x&&x[y],o);const x=String(g(a)??'').trim(),y=String(g(b)??'').trim();if(x!==y)L.push(`${l}: ${x||'—'} → ${y||'—'}`)};
+  f('invNo','Proforma no');f('date','Tarih');f('currency','Para birimi');f('incoterm','Teslim şekli');f('buyer.company','Alıcı');f('buyer.address','Alıcı adresi');f('buyer.country','Alıcı ülkesi');f('buyer.taxNo','Alıcı vergi no');f('notify','Notify');f('payment','Ödeme şekli');f('bankSel','Banka hesabı');f('goodsEn','Mal tanımı (EN)');f('goodsTr','Mal tanımı (TR)');f('notes','Not');
+  const key=i=>String(i.ref||i.desc||'').trim().toLocaleUpperCase('tr'),nm=i=>i.ref||i.desc||'(adsız satır)',A=(a.items||[]).filter(i=>i.ref||i.desc||i.qty),B=(b.items||[]).filter(i=>i.ref||i.desc||i.qty),used=new Set();
+  B.forEach(i=>{const k=key(i),j=A.findIndex((x,n)=>!used.has(n)&&key(x)===k);if(j<0){L.push(`Ürün eklendi: ${nm(i)} — ${i.qty||0} ${i.unit||''} × ${i.price||0}`);return}used.add(j);const o=A[j];
+    if(num(o.qty)!==num(i.qty))L.push(`Miktar: ${nm(i)} ${o.qty||0} → ${i.qty||0}`);if(num(o.price)!==num(i.price))L.push(`Fiyat: ${nm(i)} ${o.price||0} → ${i.price||0}`);if((o.unit||'')!==(i.unit||''))L.push(`Birim: ${nm(i)} ${o.unit} → ${i.unit}`);if((o.desc||'')!==(i.desc||'')&&o.ref)L.push(`Açıklama: ${nm(i)}`)});
+  A.forEach((o,n)=>{if(!used.has(n))L.push(`Ürün silindi: ${nm(o)} (${o.qty||0} ${o.unit||''})`)});
+  const pk=s=>(s.packs||[]).reduce((t,p)=>({q:t.q+num(p.qty),g:t.g+num(p.gross),n:t.n+num(p.net)}),{q:0,g:0,n:0}),x=pk(a),y=pk(b);
+  if(x.q!==y.q)L.push(`Kap adedi: ${x.q} → ${y.q}`);if(x.g!==y.g)L.push(`Brüt kg: ${fmt(x.g,2)} → ${fmt(y.g,2)}`);if(x.n!==y.n)L.push(`Net kg: ${fmt(x.n,2)} → ${fmt(y.n,2)}`);
+  return L}
+function lgWrite(kind,ship,lines){if(!db||!ME)return;const e={ts:Date.now(),by:ME,kind,shipId:ship.id,invNo:ship.invNo||'',buyer:ship.buyer&&ship.buyer.company||'',lines:lines.slice(0,40),more:Math.max(0,lines.length-40)};store.put('degisiklikler',e.ts+'-'+uid(),e).catch(()=>{})}
+let LOGS=[];const lgSeen=()=>{try{return +localStorage.getItem('ihr-log-seen')||0}catch{return 0}};
+async function lgLoad(){if(ME!==ADMIN)return;try{LOGS=(await store.list('degisiklikler')).sort((a,b)=>b.ts-a.ts)}catch{LOGS=[]}const n=LOGS.filter(e=>e.by!==ME&&e.ts>lgSeen()).length;$('#logN').textContent=n;$('#logN').hidden=!n}
+function lgRender(){const mine=$('#logMine').checked,q=String($('#logQ').value||'').toLocaleLowerCase('tr'),seen=+($('#logList').dataset.seen||0);
+  const R=LOGS.filter(e=>(mine||e.by!==ME)&&(!q||[e.by,e.invNo,e.buyer,...(e.lines||[])].join(' ').toLocaleLowerCase('tr').includes(q))).slice(0,300);
+  const tm=t=>{const d=new Date(t);return d.toLocaleDateString('tr-TR')+' '+d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
+  $('#logList').innerHTML=R.length?R.map(e=>`<div class="lge${e.by!==ME&&e.ts>seen?' new':''}"><div class="lh"><span class="who">${esc(e.by)}</span><b>${esc(e.invNo||'numarasız')}</b><span>${esc(e.buyer||'')}</span><span class="wh">${tm(e.ts)}</span></div>${e.kind==='del'?'<div class="del">Belgeyi sildi</div>':e.kind==='new'?'<div>Yeni belge oluşturdu</div>':''}${(e.lines||[]).length?`<ul>${e.lines.map(l=>`<li>${esc(l)}</li>`).join('')}${e.more?`<li>… ve ${e.more} değişiklik daha</li>`:''}</ul>`:''}</div>`).join(''):'<div class="empty">Gösterilecek değişiklik yok.</div>'}
 function status(){try{buyerShow()}catch{}try{noCheck()}catch{}const e=$('#saveSt');e.textContent=dirty?'Kaydedilmedi':(isSample?'Örnek veri':'Kaydedildi');e.className='st'+(dirty?' dirty':'');$('#curName').textContent=S.invNo||'Yeni belge'}
 function draft(){const o=ls.read();o.draft=S;ls.write(o)}
 
@@ -862,7 +889,7 @@ $('#bSave').onclick=async()=>{const b=$('#bSave');if(b.classList.contains('busy'
   const nc=noCheck();if(nc.t==='dup'){svBtn('err','Numara kullanılmış',2600);document.querySelector('input[data-k=invNo]').scrollIntoView({block:'center'});return}
   if(nc.t==='skip'&&!b.dataset.skipOk){b.dataset.skipOk='1';svBtn('err','Atlandı · tekrar bas',4000);setTimeout(()=>delete b.dataset.skipOk,4000);document.querySelector('input[data-k=invNo]').scrollIntoView({block:'center'});return}delete b.dataset.skipOk;
   const e=$('#saveSt');e.textContent='Kaydediliyor…';svBtn('busy','Kaydediliyor…');
-  try{S.updated=Date.now();await store.put('shipments',S.id,S);SHIPS=SHIPS.filter(s=>s.id!==S.id).concat(JSON.parse(JSON.stringify(S)));dirty=false;isSample=false;status();svBtn('ok','✓ Kaydedildi',2200)}
+  try{const prev=SHIPS.find(x=>x.id===S.id);S.updated=Date.now();await store.put('shipments',S.id,S);try{if(prev){const L=lgDiff(merge(blankS(),JSON.parse(JSON.stringify(prev))),S);if(L.length)lgWrite('edit',S,L)}else lgWrite('new',S,[`${S.items.filter(i=>i.ref||i.desc).length} ürün, toplam ${money(tot().grand)}`])}catch{}SHIPS=SHIPS.filter(s=>s.id!==S.id).concat(JSON.parse(JSON.stringify(S)));dirty=false;isSample=false;status();svBtn('ok','✓ Kaydedildi',2200)}
   catch(err){e.textContent=err?.code==='quota_exceeded'?'Depo dolu: eski kayıtları silin':'Kaydedilemedi';e.className='st dirty';svBtn('err','Kaydedilemedi',3000)}
 };
 $('#bRel').onclick=async()=>{const b=$('#bRel');b.disabled=true;b.textContent='Yenileniyor…';try{draft();sessionStorage.setItem('ihr-keep','1')}catch{}try{await fetch(location.href,{cache:'reload'})}catch{}location.reload()};
@@ -1011,7 +1038,7 @@ let armed=null;
   const s=SHIPS.find(x=>x.id===(b.dataset.open||b.dataset.copy||b.dataset.rm));
   if(b.dataset.open&&s){if(dirty&&armed!==b){armed=b;b.textContent='Kaydedilmemiş değişiklik var — yine aç';return}openShip(s);close(b)}
   else if(b.dataset.copy&&s){openShip(s,true);close(b);applyNo()}
-  else if(b.dataset.rm&&s){if(armed!==b){armed=b;b.textContent='Emin misiniz?';return}await store.del('shipments',s.id).catch(()=>{});SHIPS=SHIPS.filter(x=>x.id!==s.id);arcRender()}
+  else if(b.dataset.rm&&s){if(armed!==b){armed=b;b.textContent='Emin misiniz?';return}await store.del('shipments',s.id).catch(()=>{});try{lgWrite('del',s,[])}catch{}SHIPS=SHIPS.filter(x=>x.id!==s.id);arcRender()}
   else if(b.dataset.rmc){if(armed!==b){armed=b;b.textContent='Emin misiniz?';return}await store.del('customers',b.dataset.rmc).catch(()=>{});CUST=CUST.filter(c=>c.id!==b.dataset.rmc);custPick();arcRender()}
   else if(b.dataset.rmp){const p=PROD[+b.dataset.rmp];if(armed!==b){armed=b;b.textContent='Emin misiniz?';return}if(p.id)await store.del('products',p.id).catch(()=>{});PROD.splice(+b.dataset.rmp,1);prodDL();arcRender()}
 }));
@@ -1310,12 +1337,14 @@ if(window.firebase&&cfgOk){
   $('#sgDel').onclick=async()=>{try{await sgDoc().delete();$('#sgMsg').textContent='İmza silindi.';sgLock();sgShow()}catch{$('#sgMsg').textContent='Silinemedi.'}};
   auth.onAuthStateChanged(async u=>{
     if(!u){db=null;$('#bOut').hidden=true;$('#saveSt').textContent='Giriş yapılmadı';open('#ovLogin');setTimeout(()=>$('#lgEmail').focus(),50);return}
-    $('#ovLogin').classList.remove('on');$('#bOut').hidden=false;$('#bOut').title=u.email||'';
+    $('#ovLogin').classList.remove('on');$('#bOut').hidden=false;$('#bOut').title=u.email||'';ME=String(u.email||'').toLowerCase();$('#bLog').hidden=ME!==ADMIN;
     db=firebase.firestore();
     $('#saveSt').textContent='Yükleniyor…';
     try{await db.doc('app/settings').get()}catch(err){$('#saveSt').textContent='Bu hesabın verilere erişim izni yok';$('#saveSt').className='st dirty';return}
-    await loadAll();status();
+    await loadAll();status();lgLoad();
   });
+  $('#bLog').onclick=async()=>{await lgLoad();$('#logList').dataset.seen=lgSeen();lgRender();open('#ovLog');try{localStorage.setItem('ihr-log-seen',Date.now())}catch{}$('#logN').hidden=true};
+  $('#logMine').onchange=lgRender;$('#logQ').oninput=lgRender;
 }else{
   $('#saveSt').textContent=cfgOk?'Bağlantı kurulamadı (internet?)':'Firebase ayarı yok: kayıtlar yalnız bu tarayıcıda';
   loadAll();
