@@ -571,8 +571,8 @@ const place=()=>'';
 function termsBody(){return kvT([['Incoterms',S.incoterm+(place()?' '+place():'')],['Payment',S.payment],['Country of origin',S.originCountry],['Currency',cur3()]])}
 let HSON=(()=>{try{return Object.assign({pi:false,ci:true,pl:true},JSON.parse(localStorage.getItem('ihr-hs-on')||'{}'))}catch{return{pi:false,ci:true,pl:true}}})();
 let STON=(()=>{try{return !!JSON.parse(localStorage.getItem('ihr-stamp-on')||'false')}catch{return false}})();
-let SIG='',SGUNTIL=0;
-function sigBox(){const st=STON&&C.stamp,sg=SIG&&Date.now()<SGUNTIL;return`<div class="sb2${st?' hs':''}${sg?' hg':''}"><span>AUTHORIZED SIGNATURE &amp; STAMP</span>${st?`<img class="stp" src="${esc(C.stamp)}" alt="">`:''}${sg?`<img class="sgi" src="${esc(SIG)}" alt="">`:''}<b>${esc(C.signer||C.name)}</b></div>`}
+let SIG='',SGUNTIL=0;const SGD=new Set();
+function sigBox(k){const st=STON&&C.stamp,sg=SIG&&Date.now()<SGUNTIL&&SGD.has(k);return`<div class="sb2${st?' hs':''}${sg?' hg':''}"><span>AUTHORIZED SIGNATURE &amp; STAMP</span>${st?`<img class="stp" src="${esc(C.stamp)}" alt="">`:''}${sg?`<img class="sgi" src="${esc(SIG)}" alt="">`:''}<b>${esc(C.signer||C.name)}</b></div>`}
 function sigSeg(left){return`<div class="sig"><div class="note">${left||''}</div><div class="sb2"><span>AUTHORIZED SIGNATURE &amp; STAMP</span><b>${esc(C.signer||C.name)}</b></div></div>`}
 const contHead=(title,no)=>`<div class="ch"><span>${esc(C.name)}</span><span><b>${title}</b> &nbsp;No ${esc(no)} · continued</span></div>`;
 const z=i=>i%2?' class="z"':'';
@@ -596,7 +596,7 @@ function invoice(kind){
   const wts=`<div class="fc"><h3>SHIPMENT</h3>${kvT([['Gross weight',kg(T.pk.gross)],['Net weight',kg(T.pk.net)],['Volume',fmt(T.pk.m3,2)+' m³'],['Packages',T.pk.qty?fmt(T.pk.qty,0)+' '+T.pkName:'']])}</div>`;
   const bank=(B.name||B.iban)?`<div class="fc fb"><h3>BANK DETAILS</h3>${kvT([['Bank',[B.name,B.branch].filter(Boolean).join(' · ')],['Beneficiary',B.beneficiary],['SWIFT',`<b>${esc(B.swift)}</b>`,1],['IBAN',`<b>${esc(B.iban)}</b>`,1]])}</div>`:'<div></div>';
   const totT=`<div class="ftop"><table class="tt">${ex.map(([a,v])=>`<tr><td>${a}</td><td>${v<0?'− ':''}${esc(money(Math.abs(v)))}</td></tr>`).join('')}<tr class="g"><td>TOTAL ${ci?'AMOUNT':'VALUE'}</td><td>${esc(money(grand))}</td></tr></table></div>`;
-  const tots=`<div class="fc ftt fsig">${sigBox()}</div>`;
+  const tots=`<div class="fc ftt fsig">${sigBox(ci?'ci':'pi')}</div>`;
   const notes=[S.notes,!ci&&S.validUntil?`This proforma invoice is valid until ${dTR(S.validUntil)}.`:''].filter(Boolean);
   const decl=[S.origin,S.declaration].filter(Boolean).join('. ').replace(/\.\./g,'.');
   const fwrap=`<div class="fwrap">${notes.length?`<div class="note">${esc(notes.join('\n'))}</div>`:''}${totT}<div class="ftc">${wts}${bank}${tots}${decl?`<div class="decl dsp">${esc(decl)}</div>`:''}</div></div>`;
@@ -630,7 +630,7 @@ function packing(){
     rows:gl.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td class="rf">${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${hasHs?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td></tr>`),
     foot:''};
   const ship=kvT([['Goods',allGoods().map(g=>g.en||g.tr).filter(Boolean).join(', ')],['HS / Tariff code',[...new Set(allGoods().map(g=>g.hs).filter(Boolean))].join(', ')],['Incoterms',S.incoterm+(place()?' '+place():'')],['Country of origin',S.originCountry]]);
-  const sum=`<div class="fwrap"><div class="ftc pl"><div class="fc"><div class="note">${S.notes?esc(S.notes):''}</div></div><div class="fc ftt"><table class="tt"><tr><td>Total packages</td><td>${fmt(T.pk.qty,0)} ${esc(T.pkName)}</td></tr><tr><td>Total net weight</td><td>${kg(T.pk.net)}</td></tr><tr><td>Total volume</td><td>${fmt(T.pk.m3,2)} m³</td></tr><tr class="g"><td>TOTAL GROSS WEIGHT</td><td>${kg(T.pk.gross)}</td></tr></table></div><div class="fc fsg fsig">${sigBox()}</div></div></div>`;
+  const sum=`<div class="fwrap"><div class="ftc pl"><div class="fc"><div class="note">${S.notes?esc(S.notes):''}</div></div><div class="fc ftt"><table class="tt"><tr><td>Total packages</td><td>${fmt(T.pk.qty,0)} ${esc(T.pkName)}</td></tr><tr><td>Total net weight</td><td>${kg(T.pk.net)}</td></tr><tr><td>Total volume</td><td>${fmt(T.pk.m3,2)} m³</td></tr><tr class="g"><td>TOTAL GROSS WEIGHT</td><td>${kg(T.pk.gross)}</td></tr></table></div><div class="fc fsg fsig">${sigBox('pl')}</div></div></div>`;
   return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',[['Invoice no',no],['Date',dTR(S.date)]])},{h:`<div class="bx3">${box('SHIPPER',sellerBody())}${box('CONSIGNEE',buyerBody())}${box('SHIPMENT',ship)}</div>`},{t:pt},{t:it},{h:sum}]};
 }
 
@@ -855,7 +855,7 @@ function pvOpen(on){try{stSync()}catch{}document.body.classList.toggle('pvopen',
 $('#bPv').onclick=()=>pvOpen(!document.body.classList.contains('pvopen'));
 $('#pvClose').onclick=()=>pvOpen(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pvopen')&&!document.querySelector('.ov.on'))pvOpen(false)});
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.d;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));try{hsSync()}catch{}renderPv()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.d;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));try{hsSync();sgSync();$('#pdfMsg').textContent=''}catch{}renderPv()};
 $('#sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;document.body.dataset.v=b.dataset.v;$$('#sw button').forEach(x=>x.classList.toggle('on',x===b));if(b.dataset.v==='pv')requestAnimationFrame(fit);window.scrollTo(0,0)};
 document.body.dataset.v='form';
 
@@ -972,7 +972,8 @@ document.addEventListener('click',e=>{const td=e.target.closest&&e.target.closes
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sgClose()});
 function hsSync(){const k=typeof cur==='string'?cur:'pi';$('#hsTg').hidden=k==='bl';$('#hsOn').checked=!!HSON[k];$('#hsTg').classList.toggle('on',!!HSON[k]&&k!=='bl')}
 $('#hsOn').onchange=e=>{const k=typeof cur==='string'?cur:'pi';if(k==='bl')return;HSON[k]=e.target.checked;try{localStorage.setItem('ihr-hs-on',JSON.stringify(HSON))}catch{}hsSync();renderPv();requestAnimationFrame(fit)};
-function stSync(){hsSync();$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
+function sgSync(){const t=$('#sgTg');if(!t||t.dataset.on!=='1')return;const k=typeof cur==='string'?cur:'pi',u=!!SIG&&Date.now()<SGUNTIL;t.hidden=k==='bl';$('#sgOn').checked=u&&SGD.has(k);t.classList.toggle('on',u&&SGD.has(k))}
+function stSync(){hsSync();sgSync();$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
 $('#stOn').onchange=e=>{STON=e.target.checked;try{localStorage.setItem('ihr-stamp-on',JSON.stringify(STON))}catch{}stSync();renderPv();requestAnimationFrame(fit)};
 $('#bPrint').onclick=()=>{const pages=[...$('#pv').querySelectorAll('.pg')];if(!pages.length)return;let box=$('#prt');if(!box){box=document.createElement('div');box.id='prt';document.body.appendChild(box)}
   box.innerHTML='';pages.forEach(pg=>{const c=pg.cloneNode(true);c.style.transform='';box.appendChild(c)});document.body.classList.add('printing');
@@ -1262,17 +1263,19 @@ if(window.firebase&&cfgOk){
     try{await auth.sendPasswordResetEmail(em);m.textContent='Şifre sıfırlama bağlantısı e-postanıza gönderildi.'}catch{m.textContent='Gönderilemedi; adresi kontrol edin.'}};
   $('#bOut').onclick=async()=>{await auth.signOut();try{localStorage.removeItem(LSK)}catch{}location.reload()};
   const sgDoc=()=>auth.currentUser&&firebase.firestore().doc('imzalar/'+auth.currentUser.uid);
-  let sgT=0;const sgLock=(msg)=>{SIG='';SGUNTIL=0;clearInterval(sgT);$('#sgOn').checked=false;$('#sgTg').classList.remove('on');$('#sgLeft').textContent='';if(msg)$('#pdfMsg').textContent=msg;renderPv();requestAnimationFrame(fit)};
+  let sgT=0;const sgLock=(msg)=>{SIG='';SGUNTIL=0;clearInterval(sgT);SGD.clear();sgSync();$('#sgLeft').textContent='';if(msg)$('#pdfMsg').textContent=msg;renderPv();requestAnimationFrame(fit)};
   const sgTick=()=>{const l=SGUNTIL-Date.now();if(l<=0){sgLock('İmza kilitlendi (15 dakika doldu).');return}$('#sgLeft').textContent=Math.ceil(l/60000)+' dk'};
-  $('#sgTg').hidden=false;
-  $('#sgOn').onchange=e=>{if(!e.target.checked){sgLock('İmza kaldırıldı.');return}e.target.checked=false;$('#sgPw').value='';$('#sgErr').textContent='';open('#ovSig');setTimeout(()=>$('#sgPw').focus(),50)};
+  $('#sgTg').hidden=false;$('#sgTg').dataset.on='1';let sgPend='pi';
+  $('#sgOn').onchange=e=>{const k=typeof cur==='string'?cur:'pi';if(k==='bl')return;if(!e.target.checked){SGD.delete(k);sgSync();$('#pdfMsg').textContent='Bu belgeden imza kaldırıldı.';renderPv();requestAnimationFrame(fit);return}
+    if(SIG&&Date.now()<SGUNTIL){SGD.add(k);sgSync();$('#pdfMsg').textContent='Bu belge imzalandı.';renderPv();requestAnimationFrame(fit);return}
+    e.target.checked=false;sgPend=k;$('#sgPw').value='';$('#sgErr').textContent='';open('#ovSig');setTimeout(()=>$('#sgPw').focus(),50)};
   $('#sgForm').onsubmit=async e=>{e.preventDefault();const m=$('#sgErr'),u=auth.currentUser;if(!u)return;m.textContent='Kontrol ediliyor…';
     try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('#sgPw').value))}
     catch(err){const c=err&&err.code||'';m.textContent=c.includes('too-many')?'Çok fazla deneme; biraz sonra tekrar deneyin.':'Şifre hatalı.';$('#sgPw').select();return}
     try{const d=await sgDoc().get();SIG=d.exists&&d.data().img||''}catch{SIG=''}
     if(!SIG){m.textContent='Bu hesapta kayıtlı imza yok. Önce Firma ayarlarından imzanızı yükleyin.';return}
-    SGUNTIL=Date.now()+15*60000;$('#sgOn').checked=true;$('#sgTg').classList.add('on');clearInterval(sgT);sgTick();sgT=setInterval(sgTick,15000);
-    $('#sgPw').value='';close($('#sgForm'));$('#pdfMsg').textContent='İmza 15 dakika açık.';renderPv();requestAnimationFrame(fit)};
+    SGUNTIL=Date.now()+15*60000;SGD.add(sgPend);sgSync();clearInterval(sgT);sgTick();sgT=setInterval(sgTick,15000);
+    $('#sgPw').value='';close($('#sgForm'));$('#pdfMsg').textContent='Bu belge imzalandı. İmza 15 dakika açık; diğer belgeler için şifre sorulmaz.';renderPv();requestAnimationFrame(fit)};
   const sgShow=async()=>{try{const d=await sgDoc().get(),v=d.exists&&d.data().img||'';$('#sgPrev').src=v;$('#sgPrev').style.visibility=v?'visible':'hidden'}catch{$('#sgMsg').textContent='İmza okunamadı: Firebase kurallarına imza bölümünü ekleyin.'}};
   $('#bSet').addEventListener('click',sgShow);
   $('#sgFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader(),img=new Image();
