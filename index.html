@@ -256,7 +256,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .acts .sb.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .msg{font-size:13px;color:var(--mut)}
 #off{position:fixed;left:-20000px;top:0;width:794px}
-.prb{font-weight:700}#prt{display:none}
+.prb{font-weight:700}.stt{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 12px;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff);cursor:pointer;user-select:none}.stt input{width:16px;height:16px;margin:0;accent-color:#e30613}.stt.on{border-color:#e30613;color:#e30613;background:light-dark(#fff1f0,#2a1514)}.stt[hidden]{display:none}#prt{display:none}
 @media print{@page{size:A4;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}
   body.printing>*:not(#prt){display:none!important}body.printing #prt{display:block!important}
   #prt .pg{transform:none!important;margin:0;height:296.5mm!important;width:210mm!important;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}#prt .pg:last-child{page-break-after:auto;break-after:auto}}
@@ -267,6 +267,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
     <button data-d="pi" class="on">Proforma</button><button data-d="ci">Commercial Invoice</button><button data-d="pl">Packing List</button><button data-d="bl">Konşimento</button>
   </div>
   <div class="acts">
+    <label class="stt" id="stTg" title="Kaşe görselini belgelere bas"><input type="checkbox" id="stOn"> Kaşeli</label>
     <button class="sb prb" id="bPrint" type="button">🖨 Yazdır</button>
     <button class="sb p" id="bPdf">Bu belgeyi PDF indir</button>
     <button class="sb" id="bPdfAll">Dördünü tek PDF</button>
@@ -340,6 +341,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pg .fc .sb2{width:100%;height:42px;margin-top:4px;border:1px solid #d5d5d5;padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between}
 .pg .fc .sb2 span{font-size:7.2px;color:#777;font-weight:700}.pg .fc .sb2 b{font-size:8.3px}
 .pg .fsg .sb2{margin-top:0;height:64px}
+.pg .fc .sb2{position:relative}.pg .fc .sb2.hs{height:60px;padding:3px 6px;align-items:center;justify-content:center}.pg .fc .sb2.hs span,.pg .fc .sb2.hs b{display:none}.pg .fc .sb2 .stp{height:54px;width:auto;max-width:100%;object-fit:contain}.pg .fsg .sb2.hs{height:64px}.pg .fsg .sb2 .stp{height:58px}
 .pg .fwrap .decl{font-size:7.4px}
 .pg .sig{margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-top:4px}
 .pg .sig>div:first-child{flex:1;max-width:430px}
@@ -458,6 +460,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
     <label class="f">Logo yazısı rengi<input data-c="wordColor" type="color"></label>
     <label class="f w">Logo alt yazısı<input data-c="subtitle"></label>
     <div class="f">Ana logo<div class="row" style="grid-column:auto"><img class="lgprev" id="lg1" alt=""><input type="file" accept="image/*" data-img="logo" style="max-width:100%"><button class="x" data-rm="logo" type="button">Kaldır</button></div></div>
+    <div class="f">Kaşe / imza görseli<div class="row" style="grid-column:auto"><img class="lgprev" id="lg4" alt=""><input type="file" accept="image/*" data-img="stamp" style="max-width:100%"><button class="x" data-rm="stamp" type="button">Kaldır</button></div><span class="hint" style="font-size:12px">Arka planı şeffaf ya da beyaz PNG. Belgelerde imza kutusuna basılır.</span></div>
     <div class="f">Başlık çubuğu logosu<div class="row" style="grid-column:auto"><img class="lgprev" id="lg2" alt=""><input type="file" accept="image/*" data-img="logo2" style="max-width:100%"><button class="x" data-rm="logo2" type="button">Kaldır</button></div></div>
     <label class="f w">İmza / kaşe altı yazısı<input data-c="signer"></label>
     <h3>Banka hesapları</h3>
@@ -554,7 +557,8 @@ const sellerBody=()=>`<div class="big">${esc(C.name)}</div>${lines([C.addr1,C.ad
 function buyerBody(){const b=S.buyer;return`<div class="big">${esc(b.company)}</div>${lines([b.contact&&b.contact!==b.company?'Attn: '+b.contact:'',b.address,[b.city,b.country].filter(Boolean).join(', '),b.phone&&'Tel: '+b.phone,b.email,b.taxNo&&(b.taxLabel||'Tax no')+': '+b.taxNo,b.taxNo2&&(b.taxLabel2||'Reg. no')+': '+b.taxNo2])}`}
 const place=()=>'';
 function termsBody(){return kvT([['Incoterms',S.incoterm+(place()?' '+place():'')],['Payment',S.payment],['Country of origin',S.originCountry],['Currency',cur3()]])}
-function sigBox(){return`<div class="sb2"><span>AUTHORIZED SIGNATURE &amp; STAMP</span><b>${esc(C.signer||C.name)}</b></div>`}
+let STON=(()=>{try{return !!JSON.parse(localStorage.getItem('ihr-stamp-on')||'false')}catch{return false}})();
+function sigBox(){const st=STON&&C.stamp;return`<div class="sb2${st?' hs':''}"><span>AUTHORIZED SIGNATURE &amp; STAMP</span>${st?`<img class="stp" src="${esc(C.stamp)}" alt="">`:''}<b>${esc(C.signer||C.name)}</b></div>`}
 function sigSeg(left){return`<div class="sig"><div class="note">${left||''}</div><div class="sb2"><span>AUTHORIZED SIGNATURE &amp; STAMP</span><b>${esc(C.signer||C.name)}</b></div></div>`}
 const contHead=(title,no)=>`<div class="ch"><span>${esc(C.name)}</span><span><b>${title}</b> &nbsp;No ${esc(no)} · continued</span></div>`;
 const z=i=>i%2?' class="z"':'';
@@ -831,7 +835,7 @@ function openShip(s,copy){S=merge(blankS(),JSON.parse(JSON.stringify(s)));if(cop
 $('#bNew').onclick=()=>{const keep={currency:S.currency,payment:S.payment,paymentTr:S.paymentTr,goodsEn:S.goodsEn,goodsTr:S.goodsTr,hs:S.hs};S=merge(blankS(),keep);isSample=false;dirty=true;fillForm();renderPv();status();applyNo();window.scrollTo(0,0)};
 
 /* tabs & switch */
-function pvOpen(on){document.body.classList.toggle('pvopen',on);$('#bPv').textContent=on?'Forma dön':'Belgeleri gör';if(on){renderPv();requestAnimationFrame(fit);$('#pvcol').scrollTop=0}}
+function pvOpen(on){try{stSync()}catch{}document.body.classList.toggle('pvopen',on);$('#bPv').textContent=on?'Forma dön':'Belgeleri gör';if(on){renderPv();requestAnimationFrame(fit);$('#pvcol').scrollTop=0}}
 $('#bPv').onclick=()=>pvOpen(!document.body.classList.contains('pvopen'));
 $('#pvClose').onclick=()=>pvOpen(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('pvopen')&&!document.querySelector('.ov.on'))pvOpen(false)});
@@ -950,6 +954,8 @@ document.addEventListener('click',e=>{const td=e.target.closest&&e.target.closes
   b.innerHTML=`<b>Tutarın sonu 00 olsun diye önerilen birim fiyat</b><div style="font-size:12px;color:var(--mut)">Şu an: ${esc(pStr(p))} × ${esc(fmt(q,0,3))} = ${esc(fmt(q*p,4))}</div>${sg.length?sg.map(x=>`<button class="so" type="button" data-sgp="${x}">${esc(pStr(x))}<span>→ ${esc(sym()+' '+fmt(q*x,4))} (${x<p?'−':'+'}${esc(fmt(Math.abs(x-p),4))})</span></button>`).join(''):'<div>Uygun öneri bulunamadı.</div>'}<div class="sx"><span>Seçince birim fiyat değişir</span><button class="sb" type="button" data-sgx>Kapat</button></div>`;
   document.body.appendChild(b);const r=td.getBoundingClientRect();b.style.top=(r.bottom+window.scrollY+8)+'px';b.style.left=Math.max(8,r.right+window.scrollX-300+30)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sgClose()});
+function stSync(){$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
+$('#stOn').onchange=e=>{STON=e.target.checked;try{localStorage.setItem('ihr-stamp-on',JSON.stringify(STON))}catch{}stSync();renderPv();requestAnimationFrame(fit)};
 $('#bPrint').onclick=()=>{const pages=[...$('#pv').querySelectorAll('.pg')];if(!pages.length)return;let box=$('#prt');if(!box){box=document.createElement('div');box.id='prt';document.body.appendChild(box)}
   box.innerHTML='';pages.forEach(pg=>{const c=pg.cloneNode(true);c.style.transform='';box.appendChild(c)});document.body.classList.add('printing');
   const done=()=>{document.body.classList.remove('printing');box.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
@@ -970,11 +976,11 @@ let armed=null;
 }));
 
 /* settings */
-function setForm(){renderBanks();$$('#ovSet [data-c]').forEach(el=>{el.value=get(C,el.dataset.c)??''});[['#lg1','logo'],['#lg2','logo2'],['#lg3','agentLogo']].forEach(([s,k])=>{$(s).src=C[k]||'';$(s).style.visibility=C[k]?'visible':'hidden'})}
+function setForm(){renderBanks();$$('#ovSet [data-c]').forEach(el=>{el.value=get(C,el.dataset.c)??''});[['#lg1','logo'],['#lg2','logo2'],['#lg3','agentLogo'],['#lg4','stamp']].forEach(([s,k])=>{$(s).src=C[k]||'';$(s).style.visibility=C[k]?'visible':'hidden'})}
 $('#bSet').onclick=()=>{setForm();$('#setMsg').textContent='';open('#ovSet')};
 $('#ovSet').addEventListener('input',e=>{const t=e.target;if(t.dataset.bk!=null){const b=C.banks[+t.dataset.bk];if(b){b[t.dataset.bf]=t.value;if(t.dataset.bf==='cur')t.closest('.bk').dataset.cur=b.cur||'ALL';if(t.dataset.bf==='cur'||t.dataset.bf==='name')t.closest('.bk').querySelector('.bkt').textContent='Hesap '+(+t.dataset.bk+1)+(b.cur?' · '+b.cur:'');bankOpts();renderPv();$('#setMsg').textContent='Kaydedilmedi'}return}if(t.dataset.c){set(C,t.dataset.c,t.value);renderPv();$('#setMsg').textContent='Kaydedilmedi'}});
 $('#ovSet').addEventListener('change',e=>{const t=e.target;if(!t.dataset.img||!t.files[0])return;const f=t.files[0],img=new Image(),r=new FileReader();
-  r.onload=()=>{img.onload=()=>{const k=Math.min(1,500/img.width,250/img.height),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);C[t.dataset.img]=cv.toDataURL('image/png');setForm();renderPv();$('#setMsg').textContent='Kaydedilmedi'};img.src=r.result};r.readAsDataURL(f)});
+  r.onload=()=>{img.onload=()=>{const big=t.dataset.img==='stamp',k=Math.min(1,(big?600:500)/img.width,(big?300:250)/img.height),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);const cx=cv.getContext('2d');cx.drawImage(img,0,0,cv.width,cv.height);if(big){const d=cx.getImageData(0,0,cv.width,cv.height),a=d.data;for(let i=0;i<a.length;i+=4){const m=Math.min(a[i],a[i+1],a[i+2]);if(m>235)a[i+3]=0;else if(m>200)a[i+3]=Math.min(a[i+3],Math.round((235-m)/35*255))}cx.putImageData(d,0,0)}C[t.dataset.img]=cv.toDataURL('image/png');setForm();renderPv();$('#setMsg').textContent='Kaydedilmedi'};img.src=r.result};r.readAsDataURL(f)});
 $('#ovSet').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){C[b.dataset.rm]='';setForm();renderPv()}});
 $('#bAddBank').onclick=()=>{ensureBanks();const used=C.banks.map(b=>b.cur);const last=C.banks.at(-1)||{};C.banks.push({cur:CURS.find(c=>!used.includes(c))||'',name:last.name||'',branch:last.branch||'',beneficiary:last.beneficiary||'',benAddr:last.benAddr||'',swift:last.swift||'',iban:''});renderBanks();bankOpts();$('#setMsg').textContent='Kaydedilmedi';const bx=$('#banksBox').lastElementChild;bx.scrollIntoView({block:'center'});bx.querySelector('[data-bf=iban]').focus()};
 $('#banksBox').addEventListener('click',e=>{const d=e.target.closest('[data-bkdel]'),c=e.target.closest('[data-bkcopy]');
