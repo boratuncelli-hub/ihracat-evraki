@@ -437,7 +437,7 @@ input[data-k=invNo].dup{border-color:#d92d20!important;background:light-dark(#ff
 </div></div>
 <div class="ov" id="ovCat"><div class="dlg cat">
   <div class="hd"><h2>Katalogdan ekle</h2><button class="sb" id="catClose" type="button">Kapat</button></div>
-  <input id="catQ" type="search" placeholder="Ara: ürün adı ya da açıklama (örn. yarnart cotton)" autocomplete="off" aria-label="Katalogda ara">
+  <input id="catQ" type="search" placeholder="Ürün adıyla ara (örn. puffy, bella)" autocomplete="off" aria-label="Katalogda ara">
   <div class="catl" id="catList"></div>
   <div class="catf"><span id="catSel">Ürün seçin</span><button class="sb" id="catAdd" type="button" disabled>Ekle</button></div>
 </div></div>
@@ -472,7 +472,7 @@ input[data-k=invNo].dup{border-color:#d92d20!important;background:light-dark(#ff
 </div></div>
 <div class="ov" id="ovPrd"><div class="dlg">
   <div class="hd"><h2>Ürünler <small id="prdN"></small></h2><button class="sb" data-close>Kapat</button></div>
-  <div class="nrow"><label class="f">Ara (ürün adı, açıklama)<input id="prdQ" type="search"></label><button class="sb nadd" type="button" data-nopen="prd">+ Yeni ürün</button></div>
+  <div class="nrow"><label class="f">Ara (ürün adı)<input id="prdQ" type="search"></label><button class="sb nadd" type="button" data-nopen="prd">+ Yeni ürün</button></div>
   <form class="nf bd" id="nfPrd" hidden autocomplete="off"><h3 class="f w">Yeni ürün</h3><label class="f">Ürün adı *<input data-n="ref" placeholder="ALİZE PUFFY"></label><label class="f w">Açıklama *<input data-n="desc" placeholder="%100 Micro Polyester Handknitting Yarn (5x100g)"></label><label class="f">GTİP<input data-n="hs"></label><label class="f">Birim<select data-n="unit"></select></label><label class="f">Birim fiyat (isteğe bağlı)<input data-n="price"></label><div class="f w nact"><span class="nmsg"></span><button class="sb" type="button" data-ncancel>Vazgeç</button><button class="sb nok" type="submit">Ürünü kaydet</button></div></form>
   <div class="lst" id="prodL"></div>
 </div></div>
@@ -923,7 +923,7 @@ function arcRender(){
   const cq=fold($('#cusQ').value),CL=CUST.map((c,i)=>[c,i]).filter(([c])=>!cq||fold([c.company,c.city,c.country].join(' ')).includes(cq)).sort((a,b)=>String(a[0].company||'').localeCompare(String(b[0].company||''),'tr'));
   $('#cusN').textContent=`(${CUST.length})`;
   $('#custList').innerHTML=CL.length?CL.map(([c,i])=>`<div class="li"><b>${esc(c.company)}</b><span>${[c.city,c.country,c.email].filter(Boolean).map(esc).join(' · ')}</span><div class="ac"><button class="sb" data-usec="${i}">Forma al</button><button class="sb" data-edc="${i}">Düzenle</button><button class="sb r" data-rmc="${esc(c.id)}">Sil</button></div></div>`).join(''):`<div class="empty">${CUST.length?'Aramaya uyan müşteri yok.':'Kayıtlı müşteri yok.'}</div>`;
-  const pq=fold($('#prdQ').value),PL=PROD.map((p,i)=>[p,i]).filter(([p])=>!pq||fold([p.ref,p.desc].join(' ')).includes(pq)).sort((a,b)=>String(a[0].ref||a[0].desc||'').localeCompare(String(b[0].ref||b[0].desc||''),'tr'));
+  const pq=fold($('#prdQ').value),PL=PROD.map((p,i)=>[p,i]).filter(([p])=>!pq||fold(p.ref||p.desc).includes(pq)).sort((a,b)=>String(a[0].ref||a[0].desc||'').localeCompare(String(b[0].ref||b[0].desc||''),'tr'));
   $('#prdN').textContent=`(${PROD.length})`;
   $('#prodL').innerHTML=PL.length?PL.map(([p,i])=>`<div class="li"><b>${esc(p.ref||p.desc)}</b><span>${[p.ref?p.desc:'',p.hs&&'GTİP '+p.hs,p.unit,p.price?'Fiyat '+p.price:'fiyatsız'].filter(Boolean).map(esc).join(' · ')}</span><div class="ac"><button class="sb" data-usep="${i}">Tabloya ekle</button><button class="sb" data-edp="${i}">Düzenle</button><button class="sb r" data-rmp="${i}">Sil</button></div></div>`).join(''):`<div class="empty">${PROD.length?'Aramaya uyan ürün yok.':'Kayıtlı ürün yok.'}</div>`;
 }
@@ -1068,9 +1068,8 @@ function catRender(){
   const q=norm($('#catQ').value).split(/\s+/).filter(Boolean);
   const words=v=>norm(v).split(/[^0-9a-zçğıöşüâîû%.]+/i).filter(Boolean);
   const pre=(ws,q)=>q.every(w=>ws.some(x=>x.startsWith(w)));
-  const sc=p=>{if(!q.length)return 1;const rw=words(p.ref);if(q.length===1&&q[0].length<=2)return (rw[0]||words(p.desc)[0]||'').startsWith(q[0])?4:0;if(pre(rw,q))return rw[0]&&rw[0].startsWith(q[0])?4:3;
-    const d=norm(p.desc).replace(/handknitting|yarn/g,' ');if(pre(words(d+' '+(p.hs||'')),q))return 2;
-    const all=q.join(' ');return all.length>=3&&q.every(w=>(norm(p.ref)+' '+d).includes(w))?1:0};
+  const sc=p=>{if(!q.length)return 1;const nm=p.ref||p.desc,rw=words(nm);if(q.length===1&&q[0].length<=2)return rw.some(x=>x.startsWith(q[0]))?(rw[0]||'').startsWith(q[0])?4:3:0;if(pre(rw,q))return rw[0]&&rw[0].startsWith(q[0])?4:3;
+    return q.join(' ').length>=3&&q.every(w=>norm(nm).includes(w))?1:0};
   const L=PROD.map(p=>[sc(p),p]).filter(x=>x[0]>0)
     .sort((a,b)=>b[0]-a[0]||String(a[1].ref||'~').localeCompare(String(b[1].ref||'~'),'tr')||String(a[1].desc).localeCompare(String(b[1].desc),'tr')).map(x=>x[1]);
   $('#catList').innerHTML=L.length?L.map(p=>{const k=pkey(p),sel=PICK.get(k);return`<div class="ci${sel?' on':''}" data-k="${esc(k)}" role="checkbox" aria-checked="${!!sel}" tabindex="0">
