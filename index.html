@@ -258,7 +258,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .acts .sb.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .msg{font-size:13px;color:var(--mut)}
 #off{position:fixed;left:-20000px;top:0;width:794px}
-.prb{font-weight:700}.stt{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 12px;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff);cursor:pointer;user-select:none}.stt input{width:16px;height:16px;margin:0;accent-color:#e30613}.stt.on{border-color:#e30613;color:#e30613;background:light-dark(#fff1f0,#2a1514)}.stt[hidden]{display:none}.stt small{font-weight:500;opacity:.8}
+.prb{font-weight:700}.plseg{display:inline-flex;align-items:center;gap:0;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card,#fff);min-height:38px;padding-left:10px}.plseg[hidden]{display:none}.plseg button{font:inherit;font-size:12.5px;border:0;border-left:1px solid var(--line);background:transparent;color:inherit;padding:0 11px;align-self:stretch;cursor:pointer;margin-left:8px}.plseg button+button{margin-left:0}.plseg button.on{background:#e30613;color:#fff}.pg .pgs td{font-size:10.5px;padding:6px 8px}.pg .pgs td b{font-size:11px}.stt{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 12px;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff);cursor:pointer;user-select:none}.stt input{width:16px;height:16px;margin:0;accent-color:#e30613}.stt.on{border-color:#e30613;color:#e30613;background:light-dark(#fff1f0,#2a1514)}.stt[hidden]{display:none}.stt small{font-weight:500;opacity:.8}
 .pg .fc .sb2 .sgi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:78%;width:auto;max-width:92%;object-fit:contain;z-index:2}.pg .fc .sb2.hg:not(.hs) b{position:relative;z-index:3}#prt{display:none}
 @media print{@page{size:A4;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}
   body.printing>*:not(#prt){display:none!important}body.printing #prt{display:block!important}
@@ -281,6 +281,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
     <button data-d="pi" class="on">Proforma</button><button data-d="ci">Commercial Invoice</button><button data-d="pl">Packing List</button><button data-d="bl">Konşimento</button>
   </div>
   <div class="acts">
+    <span class="plseg" id="plTg" hidden>Ürün listesi <button type="button" data-pl="0">Tam liste</button><button type="button" data-pl="1">Özet</button></span>
     <label class="stt" id="hsTg" title="Bu belgede GTİP (HS / Tariff Code) sütununu göster"><input type="checkbox" id="hsOn"> GTİP</label>
     <label class="stt" id="sgTg" hidden title="İmzanı belgelere bas (şifre ister)"><input type="checkbox" id="sgOn"> İmzalı <small id="sgLeft"></small></label>
     <label class="stt" id="stTg" title="Kaşe görselini belgelere bas"><input type="checkbox" id="stOn"> Kaşeli</label>
@@ -627,7 +628,7 @@ function packRows(){
   const out=[];let no=0;
   S.packs.forEach(p=>{const n=Math.round(num(p.qty));if(!n)return;const m=String(p.marks||'').match(/^(\d+)/);if(m&&out.length===0)no=+m[1]-1;
     const nn=Math.floor(num(p.net)/n*100)/100,gg=Math.floor(num(p.gross)/n*100)/100;
-    for(let k=0;k<n;k++){const last=k===n-1;out.push({no:++no,type:p.type,desc:p.desc||S.goodsEn,net:last?num(p.net)-nn*(n-1):nn,gross:last?num(p.gross)-gg*(n-1):gg})}});
+    for(let k=0;k<n;k++){const last=k===n-1;out.push({no:++no,type:p.type,desc:p.desc||gAll(),net:last?num(p.net)-nn*(n-1):nn,gross:last?num(p.gross)-gg*(n-1):gg})}});
   return out;
 }
 function packing(){
@@ -641,16 +642,19 @@ function packing(){
   }else{
     const P=S.packs.filter(p=>p.desc||num(p.qty));
     pt={open:`<table class="t"><thead><tr><th>PACKAGES</th><th class="n">QTY</th><th class="c">TYPE</th><th class="n">NET (kg)</th><th class="n">GROSS (kg)</th><th class="n">VOLUME (m³)</th></tr></thead><tbody>`,close:'</tbody></table>',
-      rows:P.map((p,i)=>`<tr${z(i)}><td>${esc(p.desc||S.goodsEn)}</td><td class="n">${fmt(num(p.qty),0)}</td><td class="c">${esc(p.type)}</td><td class="n">${fmt(num(p.net),2)}</td><td class="n">${fmt(num(p.gross),2)}</td><td class="n">${fmt(num(p.m3),2)}</td></tr>`),
+      rows:P.map((p,i)=>`<tr${z(i)}><td>${esc(p.desc||gAll())}</td><td class="n">${fmt(num(p.qty),0)}</td><td class="c">${esc(p.type)}</td><td class="n">${fmt(num(p.net),2)}</td><td class="n">${fmt(num(p.gross),2)}</td><td class="n">${fmt(num(p.m3),2)}</td></tr>`),
       foot:P.length>1?`<tr class="tf"><td>TOTAL</td><td class="n">${fmt(T.pk.qty,0)}</td><td></td><td class="n">${fmt(T.pk.net,2)}</td><td class="n">${fmt(T.pk.gross,2)}</td><td class="n">${fmt(T.pk.m3,2)}</td></tr>`:''};
   }
   const gl=mergeItems(T.items.filter(i=>i.desc||i.ref)),hasHs=!!HSON.pl&&gl.some(i=>i.hs||S.hs),hasRef=gl.some(i=>i.ref);
+  const GD=allGoods(),gHs=!!HSON.pl&&GD.some(g=>g.hs);
+  const gt={open:`<table class="t pgs"><thead><tr><th>DESCRIPTION OF GOODS</th>${gHs?'<th class="c" style="width:120px">HS / TARIFF<br>CODE</th>':''}</tr></thead><tbody>`,close:'</tbody></table>',
+    rows:(GD.length?GD:[{en:'—'}]).map((g,n)=>`<tr${z(n)}><td><b>${esc(g.en||g.tr||'')}</b>${g.en&&g.tr?`<span class="dim"> — ${esc(g.tr)}</span>`:''}</td>${gHs?`<td class="c">${esc(g.hs||'')}</td>`:''}</tr>`),foot:''};
   const it={open:`<table class="t"><thead><tr><th class="c" style="width:26px">NO</th>${hasRef?'<th class="rf">ITEM / PRODUCT</th>':''}<th>CONTENTS / ITEM DESCRIPTION</th>${hasHs?'<th class="c">HS / TARIFF<br>CODE</th>':''}<th class="n">QTY</th><th class="c">UNIT</th></tr></thead><tbody>`,close:'</tbody></table>',
     rows:gl.map((i,n)=>`<tr${z(n)}><td class="c dim">${n+1}</td>${hasRef?`<td class="rf">${esc(i.ref)}</td>`:''}<td>${esc(i.desc)}</td>${hasHs?`<td class="c">${esc(i.hs||S.hs)}</td>`:''}<td class="n">${fmt(i.q,0,3)}</td><td class="c">${esc(i.unit)}</td></tr>`),
     foot:''};
   const ship=kvT([['Goods',allGoods().map(g=>g.en||g.tr).filter(Boolean).join(', ')],['HS / Tariff code',[...new Set(allGoods().map(g=>g.hs).filter(Boolean))].join(', ')],['Incoterms',S.incoterm+(place()?' '+place():'')],['Country of origin',S.originCountry]]);
   const sum=`<div class="fwrap"><div class="ftc pl"><div class="fc"><div class="note">${S.notes?esc(S.notes):''}</div></div><div class="fc ftt"><table class="tt"><tr><td>Total packages</td><td>${fmt(T.pk.qty,0)} ${esc(T.pkName)}</td></tr><tr><td>Total net weight</td><td>${kg(T.pk.net)}</td></tr><tr><td>Total volume</td><td>${fmt(T.pk.m3,2)} m³</td></tr><tr class="g"><td>TOTAL GROSS WEIGHT</td><td>${kg(T.pk.gross)}</td></tr></table></div><div class="fc fsg fsig">${sigBox('pl')}</div></div></div>`;
-  return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',[['Invoice no',no],['Date',dTR(S.date)]])},{h:`<div class="bx3">${box('SHIPPER',sellerBody())}${box('CONSIGNEE',buyerBody())}${box('SHIPMENT',ship)}</div>`},{t:pt},{t:it},{h:sum}]};
+  return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',[['Invoice no',no],['Date',dTR(S.date)]])},{h:`<div class="bx3">${box('SHIPPER',sellerBody())}${box('CONSIGNEE',buyerBody())}${box('SHIPMENT',ship)}</div>`},{t:pt},{t:S.plSum?gt:it},{h:sum}]};
 }
 
 function bl(){
@@ -755,6 +759,7 @@ function renderGoods(){
   if(!Array.isArray(S.goodsX))S.goodsX=[];
   $('#goodsX').innerHTML=S.goodsX.map((g,n)=>`<div class="gxi"><label class="f">Mal tanımı ${n+2} (EN)<input data-gx="${n}" data-gf="en" value="${esc(g.en)}"></label><label class="f">Mal tanımı ${n+2} (TR)<input data-gx="${n}" data-gf="tr" value="${esc(g.tr)}"></label><label class="f">GTİP / HS kodu<input data-gx="${n}" data-gf="hs" value="${esc(g.hs)}"></label><div class="ft"><span></span><button class="x" type="button" data-gdel="${n}">Sil</button></div></div>`).join('');
 }
+const gAll=()=>allGoods().map(g=>g.en||g.tr).filter(Boolean).join(', ');
 const allGoods=()=>[{en:S.goodsEn,tr:S.goodsTr,hs:S.hs}].concat(Array.isArray(S.goodsX)?S.goodsX:[]).filter(g=>g&&(g.en||g.tr||g.hs));
 const UNITS=['PCS','PACK','KG','MT','M','SET','PAIR','BOX','DOZEN','ROLL'];
 const PTYPES=['SACK','CARTON','PALLET','BALE','BOX','ROLL','PACKAGE','CRATE'];
@@ -1017,7 +1022,9 @@ document.addEventListener('click',e=>{const td=e.target.closest&&e.target.closes
   b.innerHTML=`<b>Tutarın sonu 00 olsun diye önerilen birim fiyat</b><div style="font-size:12px;color:var(--mut)">Şu an: ${esc(pStr(p))} × ${esc(fmt(q,0,3))} = ${esc(fmt(q*p,4))}</div>${sg.length?sg.map(x=>`<button class="so" type="button" data-sgp="${x}">${esc(pStr(x))}<span>→ ${esc(sym()+' '+fmt(q*x,4))} (${x<p?'−':'+'}${esc(fmt(Math.abs(x-p),4))})</span></button>`).join(''):'<div>Uygun öneri bulunamadı.</div>'}<div class="sx"><span>Seçince birim fiyat değişir</span><button class="sb" type="button" data-sgx>Kapat</button></div>`;
   document.body.appendChild(b);const r=td.getBoundingClientRect();b.style.top=(r.bottom+window.scrollY+8)+'px';b.style.left=Math.max(8,r.right+window.scrollX-300+30)+'px'});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sgClose()});
-function hsSync(){const k=typeof cur==='string'?cur:'pi';$('#hsTg').hidden=k==='bl';$('#hsOn').checked=!!HSON[k];$('#hsTg').classList.toggle('on',!!HSON[k]&&k!=='bl')}
+function plSync(){const t=$('#plTg');if(!t)return;const k=typeof cur==='string'?cur:'pi';t.hidden=k!=='pl';t.querySelectorAll('[data-pl]').forEach(b=>b.classList.toggle('on',(+b.dataset.pl===1)===!!S.plSum))}
+$('#plTg').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if(!b)return;const v=b.dataset.pl==='1';if(!!S.plSum===v)return;S.plSum=v;changed();plSync();renderPv();requestAnimationFrame(fit)});
+function hsSync(){plSync();const k=typeof cur==='string'?cur:'pi';$('#hsTg').hidden=k==='bl';$('#hsOn').checked=!!HSON[k];$('#hsTg').classList.toggle('on',!!HSON[k]&&k!=='bl')}
 $('#hsOn').onchange=e=>{const k=typeof cur==='string'?cur:'pi';if(k==='bl')return;HSON[k]=e.target.checked;try{localStorage.setItem('ihr-hs-on',JSON.stringify(HSON))}catch{}hsSync();renderPv();requestAnimationFrame(fit)};
 function sgSync(){const t=$('#sgTg');if(!t||t.dataset.on!=='1')return;const k=typeof cur==='string'?cur:'pi',u=!!SIG&&Date.now()<SGUNTIL;t.hidden=false;$('#sgOn').checked=u&&SGD.has(k);t.classList.toggle('on',u&&SGD.has(k))}
 function stSync(){hsSync();sgSync();$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
