@@ -181,7 +181,8 @@ button{cursor:pointer}
 
 <details class="card doc" open><summary>Belge bilgileri</summary><div class="bd">
   <label class="f">Proforma no<input data-k="invNo"><span class="nowarn" id="noWarn" hidden></span></label>
-  <label class="f">Tarih<input data-k="date" type="date"></label>
+  <label class="f">Proforma tarihi<input data-k="date" type="date"></label>
+  <label class="f">Fatura / sevk tarihi<input data-k="invDate" type="date"><span class="hint" style="font-size:11.5px">Boşsa proforma tarihi kullanılır.</span></label>
   <label class="f">Para birimi<select data-k="currency"><option>AUD</option><option>USD</option><option>EUR</option><option>GBP</option><option>TRY</option><option>CAD</option><option>CHF</option></select></label>
   <label class="f">Teslim şekli (Incoterm)<select data-k="incoterm"><option>EXW</option><option>FCA</option><option>FAS</option><option>FOB</option><option>CFR</option><option>CIF</option><option>CPT</option><option>CIP</option><option>DAP</option><option>DPU</option><option>DDP</option></select></label>
   <label class="f w">Banka hesabı (faturada yazılacak)<select data-k="bankSel" id="bankSel"></select></label>
@@ -602,7 +603,7 @@ const z=i=>i%2?' class="z"':'';
 function invoice(kind){
   const T=tot(), ci=kind==='ci', c=cur3();
   const no=S.invNo, title=ci?'COMMERCIAL INVOICE':'PROFORMA INVOICE';
-  const meta=[['Invoice no',no],['Date',dTR(S.date)]];
+  const meta=[['Invoice no',no],['Date',dTR(ci?(S.invDate||S.date):S.date)]];
   const L=mergeItems(T.items.filter(i=>i.desc||i.q||i.ref));
   const hasRef=L.some(i=>i.ref);
   const shs=!!HSON[ci?'ci':'pi'];
@@ -654,7 +655,7 @@ function packing(){
     foot:''};
   const ship=kvT([['Goods',allGoods().map(g=>g.en||g.tr).filter(Boolean).join(', ')],['HS / Tariff code',[...new Set(allGoods().map(g=>g.hs).filter(Boolean))].join(', ')],['Incoterms',S.incoterm+(place()?' '+place():'')],['Country of origin',S.originCountry]]);
   const sum=`<div class="fwrap"><div class="ftc pl"><div class="fc"><div class="note">${S.notes?esc(S.notes):''}</div></div><div class="fc ftt"><table class="tt"><tr><td>Total packages</td><td>${fmt(T.pk.qty,0)} ${esc(T.pkName)}</td></tr><tr><td>Total net weight</td><td>${kg(T.pk.net)}</td></tr><tr><td>Total volume</td><td>${fmt(T.pk.m3,2)} m³</td></tr><tr class="g"><td>TOTAL GROSS WEIGHT</td><td>${kg(T.pk.gross)}</td></tr></table></div><div class="fc fsg fsig">${sigBox('pl')}</div></div></div>`;
-  return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',[['Invoice no',no],['Date',dTR(S.date)]])},{h:`<div class="bx3">${box('SHIPPER',sellerBody())}${box('CONSIGNEE',buyerBody())}${box('SHIPMENT',ship)}</div>`},{t:pt},{t:S.plSum?gt:it},{h:sum}]};
+  return{title,no,cont:contHead(title,no),segs:[{h:hdr(title,'',[['Invoice no',no],['Date',dTR(S.invDate||S.date)]])},{h:`<div class="bx3">${box('SHIPPER',sellerBody())}${box('CONSIGNEE',buyerBody())}${box('SHIPMENT',ship)}</div>`},{t:pt},{t:S.plSum?gt:it},{h:sum}]};
 }
 
 function bl(){
@@ -666,7 +667,7 @@ function bl(){
 <table class="t cgt"><thead><tr><th>DESCRIPTION OF GOODS <span class="dim">/ Mal tanımı (EN)</span></th><th>TÜRKÇE <span class="dim">/ Turkish</span></th>${G.some(g=>g.hs)?'<th class="c" style="width:110px">HS CODE <span class="dim">/ GTİP</span></th>':''}</tr></thead><tbody>${G.length?G.map(g=>`<tr><td><b>${esc(g.en||'')}</b></td><td>${esc(g.tr||'')}</td>${G.some(x=>x.hs)?`<td class="c">${esc(g.hs||'')}</td>`:''}</tr>`).join(''):'<tr><td colspan="2" class="dim">Mal tanımı girilmedi</td></tr>'}</tbody></table></div>`;
   const ag=C.agent.name||C.agent.addr?box('CUSTOMS AGENT / GÜMRÜK MÜŞAVİRİ',`<div class="ag">${C.agentLogo?`<img src="${esc(C.agentLogo)}" alt="">`:''}<div><div class="big">${esc(C.agent.name)}</div>${esc(C.agent.addr)}</div></div>`):'';
   return{title,no,cont:contHead(title,no),segs:[
-    {h:hdr(title,'Konşimento Talimatı',[['Invoice no',no],['Date',dTR(S.date)]])},
+    {h:hdr(title,'Konşimento Talimatı',[['Invoice no',no],['Date',dTR(S.invDate||S.date)]])},
     {h:`<div class="bx2">${box('SHIPPER / YÜKLEYİCİ',sellerBody())}${box('CONSIGNEE / ALICI',buyerBody())}</div>`},
     {h:`<div class="bx2">${box('NOTIFY PARTY / İHBAR ADRESİ',esc(S.notify))}${box('TRANSPORT / TAŞIMA',tr)}</div>`},
     {h:goods},
@@ -807,7 +808,7 @@ function noCheck(){const v=String(S.invNo||'').trim(),w=$('#noWarn'),inp=documen
 let BMAN='';function buyerShow(force){const c=document.querySelector('.card.buy');if(!c)return;if(force)BMAN=S.id;if(BMAN===S.id||String(S.buyer&&S.buyer.company||'').trim())c.classList.remove('bcl');else c.classList.add('bcl')}
 const ADMIN='boratuncelli@gmail.com';let ME='';
 function lgDiff(a,b){const L=[],f=(k,l)=>{const g=o=>k.split('.').reduce((x,y)=>x&&x[y],o);const x=String(g(a)??'').trim(),y=String(g(b)??'').trim();if(x!==y)L.push(`${l}: ${x||'—'} → ${y||'—'}`)};
-  f('invNo','Proforma no');f('date','Tarih');f('currency','Para birimi');f('incoterm','Teslim şekli');f('buyer.company','Alıcı');f('buyer.address','Alıcı adresi');f('buyer.country','Alıcı ülkesi');f('buyer.taxNo','Alıcı vergi no');f('notify','Notify');f('payment','Ödeme şekli');f('bankSel','Banka hesabı');f('goodsEn','Mal tanımı (EN)');f('goodsTr','Mal tanımı (TR)');f('notes','Not');
+  f('invNo','Proforma no');f('date','Proforma tarihi');f('invDate','Fatura tarihi');f('currency','Para birimi');f('incoterm','Teslim şekli');f('buyer.company','Alıcı');f('buyer.address','Alıcı adresi');f('buyer.country','Alıcı ülkesi');f('buyer.taxNo','Alıcı vergi no');f('notify','Notify');f('payment','Ödeme şekli');f('bankSel','Banka hesabı');f('goodsEn','Mal tanımı (EN)');f('goodsTr','Mal tanımı (TR)');f('notes','Not');
   const key=i=>String(i.ref||i.desc||'').trim().toLocaleUpperCase('tr'),nm=i=>i.ref||i.desc||'(adsız satır)',A=(a.items||[]).filter(i=>i.ref||i.desc||i.qty),B=(b.items||[]).filter(i=>i.ref||i.desc||i.qty),used=new Set();
   B.forEach(i=>{const k=key(i),j=A.findIndex((x,n)=>!used.has(n)&&key(x)===k);if(j<0){L.push(`Ürün eklendi: ${nm(i)} — ${i.qty||0} ${i.unit||''} × ${i.price||0}`);return}used.add(j);const o=A[j];
     if(num(o.qty)!==num(i.qty))L.push(`Miktar: ${nm(i)} ${o.qty||0} → ${i.qty||0}`);if(num(o.price)!==num(i.price))L.push(`Fiyat: ${nm(i)} ${o.price||0} → ${i.price||0}`);if((o.unit||'')!==(i.unit||''))L.push(`Birim: ${nm(i)} ${o.unit} → ${i.unit}`);if((o.desc||'')!==(i.desc||'')&&o.ref)L.push(`Açıklama: ${nm(i)}`)});
