@@ -285,6 +285,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
     <span class="plseg" id="plTg" hidden>Ürün listesi <button type="button" data-pl="0">Tam liste</button><button type="button" data-pl="1">Özet</button></span>
     <label class="stt" id="hsTg" title="Bu belgede GTİP (HS / Tariff Code) sütununu göster"><input type="checkbox" id="hsOn"> GTİP</label>
     <label class="stt" id="sgTg" hidden title="İmzanı belgelere bas (şifre ister)"><input type="checkbox" id="sgOn"> İmzalı <small id="sgLeft"></small></label>
+    <label class="stt" id="wmTg" title="Belgelerin arka planına çapraz 'For informational purposes only' yazısı ekle"><input type="checkbox" id="wmOn"> Bilgi amaçlı</label>
     <label class="stt" id="stTg" title="Kaşe görselini belgelere bas"><input type="checkbox" id="stOn"> Kaşeli</label>
     <button class="sb prb" id="bPrint" type="button">🖨 Yazdır</button>
     <button class="sb p" id="bPdf">Bu belgeyi PDF indir</button>
@@ -306,6 +307,7 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .pages{display:grid;gap:14px}
 .pw{position:relative;overflow:hidden;border-radius:3px;box-shadow:0 1px 2px #0002,0 10px 30px #0000001f;background:#fff}
 .pw>.pg{transform-origin:0 0;position:absolute;left:0;top:0}
+.pg>.wmk{position:absolute;left:0;top:0;width:794px;height:1123px;max-width:none;pointer-events:none;z-index:5}
 .pg{--acc:#e30613;position:relative;width:794px;height:1123px;overflow:hidden;background:#fff;color:#1b1b1b;font:400 9.5px/1.42 LS,Arial,sans-serif;padding:40px 44px 0;text-align:left}
 .pg *{min-width:auto;box-sizing:border-box}
 .pgi{width:706px;min-height:1023px;display:flex;flex-direction:column;gap:6px}
@@ -593,6 +595,11 @@ function buyerBody(){const b=S.buyer;return`<div class="big">${esc(b.company)}</
 const place=()=>'';
 function termsBody(){return kvT([['Incoterms',S.incoterm+(place()?' '+place():'')],['Payment',S.payment],['Country of origin',S.originCountry],['Currency',cur3()]])}
 let HSON=(()=>{try{return Object.assign({pi:false,ci:true,pl:true},JSON.parse(localStorage.getItem('ihr-hs-on')||'{}'))}catch{return{pi:false,ci:true,pl:true}}})();
+let WMON=(()=>{try{return !!JSON.parse(localStorage.getItem('ihr-wm-on')||'false')}catch{return false}})(),WMIMG='';
+function wmImg(){if(WMIMG)return WMIMG;const W=794*2,H=1123*2,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),t='THIS DOCUMENT IS FOR INFORMATIONAL PURPOSES ONLY';
+  x.translate(W/2,H/2);x.rotate(-Math.atan2(H,W));let fs=100;x.font=`700 ${fs}px Arial, sans-serif`;const tw=x.measureText(t).width,tg=Math.hypot(W,H)*.8;fs=Math.floor(fs*tg/tw);x.font=`700 ${fs}px Arial, sans-serif`;
+  x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(110,110,110,.13)';x.fillText(t,0,0);x.lineWidth=Math.max(2,fs/40);x.strokeStyle='rgba(110,110,110,.28)';x.strokeText(t,0,0);
+  WMIMG=c.toDataURL('image/png');return WMIMG}
 let STON=(()=>{try{return !!JSON.parse(localStorage.getItem('ihr-stamp-on')||'false')}catch{return false}})();
 let SIG='',SGUNTIL=0;const SGD=new Set();
 function sigBox(k){const st=STON&&C.stamp,sg=SIG&&Date.now()<SGUNTIL&&SGD.has(k);return`<div class="sb2${st?' hs':''}${sg?' hg':''}"><span>AUTHORIZED SIGNATURE &amp; STAMP</span>${st?`<img class="stp" src="${esc(C.stamp)}" alt="">`:''}${sg?`<img class="sgi" src="${esc(SIG)}" alt="">`:''}<b>${esc(C.signer||C.name)}</b></div>`}
@@ -682,7 +689,7 @@ const AV=1023;
 const MAXR=40;
 function paginate(kind,host){
   const D=DOCS[kind]();host.innerHTML='';const pages=[];let inner,last=null;
-  const newPage=cont=>{const pg=document.createElement('div');pg.className='pg';pg.style.setProperty('--acc',ACC());pg.innerHTML='<div class="pgi"></div><div class="pf"></div>';host.appendChild(pg);pages.push(pg);inner=pg.firstElementChild;if(cont)inner.insertAdjacentHTML('beforeend',D.cont)};
+  const newPage=cont=>{const pg=document.createElement('div');pg.className='pg';pg.style.setProperty('--acc',ACC());pg.innerHTML='<div class="pgi"></div><div class="pf"></div>'+(WMON?`<img class="wmk" src="${wmImg()}" alt="">`:'');host.appendChild(pg);pages.push(pg);inner=pg.firstElementChild;if(cont)inner.insertAdjacentHTML('beforeend',D.cont)};
   const fits=()=>inner.scrollHeight<=AV+0.5;
   const base=()=>pages.length>1?1:0;
   const frag=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
@@ -1028,7 +1035,9 @@ $('#plTg').addEventListener('click',e=>{const b=e.target.closest('[data-pl]');if
 function hsSync(){plSync();const k=typeof cur==='string'?cur:'pi';$('#hsTg').hidden=k==='bl';$('#hsOn').checked=!!HSON[k];$('#hsTg').classList.toggle('on',!!HSON[k]&&k!=='bl')}
 $('#hsOn').onchange=e=>{const k=typeof cur==='string'?cur:'pi';if(k==='bl')return;HSON[k]=e.target.checked;try{localStorage.setItem('ihr-hs-on',JSON.stringify(HSON))}catch{}hsSync();renderPv();requestAnimationFrame(fit)};
 function sgSync(){const t=$('#sgTg');if(!t||t.dataset.on!=='1')return;const k=typeof cur==='string'?cur:'pi',u=!!SIG&&Date.now()<SGUNTIL;t.hidden=false;$('#sgOn').checked=u&&SGD.has(k);t.classList.toggle('on',u&&SGD.has(k))}
-function stSync(){hsSync();sgSync();$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
+function wmSync(){const t=$('#wmTg');if(!t)return;$('#wmOn').checked=WMON;t.classList.toggle('on',WMON)}
+$('#wmOn').onchange=e=>{WMON=e.target.checked;try{localStorage.setItem('ihr-wm-on',JSON.stringify(WMON))}catch{}wmSync();renderPv();requestAnimationFrame(fit)};
+function stSync(){wmSync();hsSync();sgSync();$('#stTg').hidden=!C.stamp;$('#stOn').checked=STON;$('#stTg').classList.toggle('on',STON&&!!C.stamp)}
 $('#stOn').onchange=e=>{STON=e.target.checked;try{localStorage.setItem('ihr-stamp-on',JSON.stringify(STON))}catch{}stSync();renderPv();requestAnimationFrame(fit)};
 $('#bPrint').onclick=()=>{const pages=[...$('#pv').querySelectorAll('.pg')];if(!pages.length)return;let box=$('#prt');if(!box){box=document.createElement('div');box.id='prt';document.body.appendChild(box)}
   box.innerHTML='';pages.forEach(pg=>{const c=pg.cloneNode(true);c.style.transform='';box.appendChild(c)});document.body.classList.add('printing');
