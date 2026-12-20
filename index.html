@@ -259,7 +259,10 @@ body.pvopen .pvcol>.tabs,body.pvopen .pvcol>.acts,body.pvopen .pvcol>.msg,body.p
 .acts .sb.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .msg{font-size:13px;color:var(--mut)}
 #off{position:fixed;left:-20000px;top:0;width:794px}
-.prb{font-weight:700}.plseg{display:inline-flex;align-items:center;gap:0;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card,#fff);min-height:38px;padding-left:10px}.plseg[hidden]{display:none}.plseg button{font:inherit;font-size:12.5px;border:0;border-left:1px solid var(--line);background:transparent;color:inherit;padding:0 11px;align-self:stretch;cursor:pointer;margin-left:8px}.plseg button+button{margin-left:0}.plseg button.on{background:#e30613;color:#fff}.pg .pgs td{font-size:10.5px;padding:6px 8px}.pg .pgs td b{font-size:11px}.stt{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 12px;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff);cursor:pointer;user-select:none}.stt input{width:16px;height:16px;margin:0;accent-color:#e30613}.stt.on{border-color:#e30613;color:#e30613;background:light-dark(#fff1f0,#2a1514)}.stt[hidden]{display:none}.stt small{font-weight:500;opacity:.8}
+.prb{font-weight:700}.plseg{display:inline-flex;align-items:center;gap:0;font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--card,#fff);min-height:38px;padding-left:10px}.plseg[hidden]{display:none}.plseg button{font:inherit;font-size:12.5px;border:0;border-left:1px solid var(--line);background:transparent;color:inherit;padding:0 11px;align-self:stretch;cursor:pointer;margin-left:8px}.plseg button+button{margin-left:0}.plseg button.on{background:#e30613;color:#fff}.pg .t.pkt{border:1.6px solid #1b1b1b;margin:2px 0 4px}.pg .t.pkt thead th{background:#e8e8e8;color:#000;font-size:9px;font-weight:700;padding:7px 10px;border-bottom:1.6px solid #1b1b1b}
+.pg .t.pkt td{font-size:11px;font-weight:600;padding:8px 10px;border-bottom:1px solid #bdbdbd;color:#000}.pg .t.pkt td.n{font-size:12.5px;font-weight:700}.pg .t.pkt tr:last-child td{border-bottom:0}
+.pg .t.pkt tr.tf td{background:#f1f1f1;border-top:1.6px solid #1b1b1b;font-size:11.5px;font-weight:800}.pg .t.pkt tr.tf td.n{font-size:13px}
+.pg .pgs td{font-size:10.5px;padding:6px 8px}.pg .pgs td b{font-size:11px}.stt{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:0 12px;min-height:38px;border:1px solid var(--line);border-radius:9px;background:var(--card,#fff);cursor:pointer;user-select:none}.stt input{width:16px;height:16px;margin:0;accent-color:#e30613}.stt.on{border-color:#e30613;color:#e30613;background:light-dark(#fff1f0,#2a1514)}.stt[hidden]{display:none}.stt small{font-weight:500;opacity:.8}
 .pg .fc .sb2 .sgi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:78%;width:auto;max-width:92%;object-fit:contain;z-index:2}.pg .fc .sb2.hg:not(.hs) b{position:relative;z-index:3}#prt{display:none}
 @media print{@page{size:A4;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}
   body.printing>*:not(#prt){display:none!important}body.printing #prt{display:block!important}
@@ -644,12 +647,12 @@ function packing(){
   const each=packRows();
   let pt;
   if(each){
-    pt={open:`<table class="t"><thead><tr><th class="c" style="width:60px">PKG NO</th><th>TYPE</th><th>DESCRIPTION</th><th class="n">NET (kg)</th><th class="n">GROSS (kg)</th></tr></thead><tbody>`,close:'</tbody></table>',
+    pt={open:`<table class="t pkt"><thead><tr><th class="c" style="width:60px">PKG NO</th><th>TYPE</th><th>DESCRIPTION</th><th class="n">NET (kg)</th><th class="n">GROSS (kg)</th></tr></thead><tbody>`,close:'</tbody></table>',
       rows:each.map((r,i)=>`<tr${z(i)}><td class="c">${r.no}</td><td>${esc(r.type)}</td><td>${esc(r.desc)}</td><td class="n">${fmt(r.net,2)}</td><td class="n">${fmt(r.gross,2)}</td></tr>`),
       foot:`<tr class="tf"><td colspan="3">TOTAL ${fmt(T.pk.qty,0)} ${esc(T.pkName)}</td><td class="n">${fmt(T.pk.net,2)}</td><td class="n">${fmt(T.pk.gross,2)}</td></tr>`};
   }else{
     const P=S.packs.filter(p=>p.desc||num(p.qty));
-    pt={open:`<table class="t"><thead><tr><th>PACKAGES</th><th class="n">QTY</th><th class="c">TYPE</th><th class="n">NET (kg)</th><th class="n">GROSS (kg)</th><th class="n">VOLUME (m³)</th></tr></thead><tbody>`,close:'</tbody></table>',
+    pt={open:`<table class="t pkt"><thead><tr><th>PACKAGES</th><th class="n">QTY</th><th class="c">TYPE</th><th class="n">NET (kg)</th><th class="n">GROSS (kg)</th><th class="n">VOLUME (m³)</th></tr></thead><tbody>`,close:'</tbody></table>',
       rows:P.map((p,i)=>`<tr${z(i)}><td>${esc(p.desc||gAll())}</td><td class="n">${fmt(num(p.qty),0)}</td><td class="c">${esc(p.type)}</td><td class="n">${fmt(num(p.net),2)}</td><td class="n">${fmt(num(p.gross),2)}</td><td class="n">${fmt(num(p.m3),2)}</td></tr>`),
       foot:P.length>1?`<tr class="tf"><td>TOTAL</td><td class="n">${fmt(T.pk.qty,0)}</td><td></td><td class="n">${fmt(T.pk.net,2)}</td><td class="n">${fmt(T.pk.gross,2)}</td><td class="n">${fmt(T.pk.m3,2)}</td></tr>`:''};
   }
